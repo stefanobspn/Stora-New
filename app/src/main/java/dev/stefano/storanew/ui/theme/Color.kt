@@ -2,10 +2,18 @@ package dev.stefano.storanew.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Light Mode
+val LightBackground = Color(0xFFFFFFFF)
+val LightSurface = Color(0xFFEEEEEE)
+val LightTextPrimary = Color(0xFF111111)
+val LightTextSecondary = Color(0xFF666666)
+val LightButtonPrimary = Color(0xFF111111)
+val LightOnButtonPrimary = Color(0xFFFFFFFF)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Dark Mode
+val DarkBackground = Color(0xFF111111)
+val DarkSurface = Color(0xFF262626)
+val DarkTextPrimary = Color(0xFFFFFFFF)
+val DarkTextSecondary = Color(0xFF999999)
+val DarkButtonPrimary = Color(0xFFFFFFFF)
+val DarkOnButtonPrimary = Color(0xFF111111)
