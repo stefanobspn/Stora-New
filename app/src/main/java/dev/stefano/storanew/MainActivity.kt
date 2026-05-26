@@ -4,13 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import dev.stefano.storanew.ui.auth.DeviceSettingsScreen
+import dev.stefano.storanew.ui.auth.LoginScreen
+import dev.stefano.storanew.ui.auth.SignInScreen
+import dev.stefano.storanew.ui.auth.SignUpScreen
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +20,50 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             StoraNewTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                AppNavigation()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun AppNavigation() {
+    val navController = rememberNavController()
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    StoraNewTheme {
-        Greeting("Android")
+    NavHost(
+        navController = navController,
+        startDestination = "login"
+    ) {
+        composable("login") {
+            LoginScreen(
+                onNavigateToSignUp = { navController.navigate("signup") },
+                onNavigateToSignIn = { navController.navigate("signin") }
+            )
+        }
+
+        composable("signin") {
+            SignInScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onContinueClicked = { _ -> navController.navigate("device_settings") },
+                onGoogleSignInClicked = { navController.navigate("device_settings") }
+            )
+        }
+
+        composable("signup") {
+            SignUpScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onSignUpSubmit = { _, _ -> navController.navigate("device_settings") }
+            )
+        }
+
+        composable("device_settings") {
+            DeviceSettingsScreen(
+                onStartUsingApp = {
+                    navController.navigate("login") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }
