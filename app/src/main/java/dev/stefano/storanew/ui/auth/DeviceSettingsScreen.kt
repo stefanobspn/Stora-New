@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -37,22 +35,17 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 fun DeviceSettingsScreen(
     onStartUsingApp: () -> Unit
 ) {
-    var locationEnabled by remember { mutableStateOf(false) }
-    var phoneManagementEnabled by remember { mutableStateOf(false) }
     var nearbyDevicesEnabled by remember { mutableStateOf(false) }
-    var pushNotificationsEnabled by remember { mutableStateOf(false) }
 
-    val isAllPermissionsGranted = locationEnabled && phoneManagementEnabled && nearbyDevicesEnabled
-            && pushNotificationsEnabled
+    val isAllPermissionsGranted = nearbyDevicesEnabled
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
-
         Text(
             text = "Device settings",
             fontSize = 32.sp,
@@ -63,40 +56,17 @@ fun DeviceSettingsScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxWidth()
         ) {
             PermissionSettingItem(
-                title = "Enable location services",
-                description = "To protect buyers and sellers, Stora requires location information for every payment.",
-                checked = locationEnabled,
-                onCheckedChange = { locationEnabled = it }
-            )
-
-            PermissionSettingItem(
-                title = "Enable phone management",
-                description = "Prevents unauthorized access from other devices.",
-                checked = phoneManagementEnabled,
-                onCheckedChange = { phoneManagementEnabled = it }
-            )
-
-            PermissionSettingItem(
                 title = "Enable nearby devices",
-                description = "Stora uses Bluetooth to connect and communicate with Stora Readers and compatible accessories.",
+                description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
                 checked = nearbyDevicesEnabled,
                 onCheckedChange = { nearbyDevicesEnabled = it }
             )
-
-            PermissionSettingItem(
-                title = "Enable push notifications",
-                description = "Stora will notify you about important updates regarding your account.",
-                checked = pushNotificationsEnabled,
-                onCheckedChange = { pushNotificationsEnabled = it }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
 
         Button(
             onClick = onStartUsingApp,
@@ -114,13 +84,10 @@ fun DeviceSettingsScreen(
         ) {
             Text(
                 text = "Start using Stora",
-                fontSize = 18.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
         }
-
-        Spacer(modifier = Modifier.navigationBarsPadding())
-        Spacer(modifier = Modifier.height(70.dp))
     }
 
 }
@@ -174,8 +141,6 @@ fun PermissionSettingItem(
             )
         }
     }
-
-    Spacer(modifier = Modifier.height(16.dp))
 
     HorizontalDivider(
         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
