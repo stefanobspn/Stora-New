@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -66,14 +68,13 @@ fun LoginScreen(
         }
 
         Text(
-            text = "One point of sale, wherever you grow",
-            fontSize = 64.sp,
+            text = "One point of sale, wherever you grow.",
+            fontSize = 56.sp,
             lineHeight = 80.sp,
             fontWeight = FontWeight.Normal,
             fontFamily = MontserratFontFamily,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
+            modifier = Modifier.fillMaxWidth()
         )
 
         Column(
@@ -85,7 +86,7 @@ fun LoginScreen(
                 onClick = onNavigateToSignUp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(80.dp),
+                    .height(64.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -103,7 +104,7 @@ fun LoginScreen(
                 onClick = onNavigateToSignIn,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(80.dp),
+                    .height(64.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface
@@ -116,6 +117,8 @@ fun LoginScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
+
+            Spacer(modifier = Modifier.navigationBarsPadding())
         }
     }
 }
