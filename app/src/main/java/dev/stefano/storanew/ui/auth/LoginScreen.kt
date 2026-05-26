@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,12 +46,14 @@ fun LoginScreen(
                 .padding(top = 20.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = Icons.Default.ShoppingBag,
                 contentDescription = "Stora Logo",
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier
+                    .size(48.dp)
+                    .padding(end = 8.dp),
                 tint = MaterialTheme.colorScheme.onBackground
             )
 
@@ -65,11 +68,12 @@ fun LoginScreen(
         Text(
             text = "One point of sale, wherever you grow",
             fontSize = 64.sp,
-            lineHeight = 88.sp,
+            lineHeight = 80.sp,
             fontWeight = FontWeight.Normal,
             fontFamily = MontserratFontFamily,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
         )
 
         Column(
