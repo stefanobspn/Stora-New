@@ -18,8 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ListAlt
-import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -79,8 +79,8 @@ fun MoreScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 StoraDivider()
 
-                MoreMenuItemRow(title = "Items", icon = Icons.Default.ListAlt, onClick = onItemsClicked)
-                MoreMenuItemRow(title = "Transactions", icon = Icons.Default.ReceiptLong, onClick = onTransactionsClicked)
+                MoreMenuItemRow(title = "Items", icon = Icons.AutoMirrored.Filled.ListAlt, onClick = onItemsClicked)
+                MoreMenuItemRow(title = "Transactions", icon = Icons.AutoMirrored.Filled.ReceiptLong, onClick = onTransactionsClicked)
 
                 Spacer(modifier = Modifier.height(48.dp))
 
