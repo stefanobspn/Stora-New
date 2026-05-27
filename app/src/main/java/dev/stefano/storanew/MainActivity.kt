@@ -16,6 +16,7 @@ import dev.stefano.storanew.ui.auth.LoginScreen
 import dev.stefano.storanew.ui.auth.PasswordScreen
 import dev.stefano.storanew.ui.auth.SignInScreen
 import dev.stefano.storanew.ui.auth.SignUpScreen
+import dev.stefano.storanew.ui.checkout.CheckoutScreen
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +37,7 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = "login",
+        startDestination = "checkout",
         enterTransition = {
             slideInHorizontally(initialOffsetX = { fullWidth -> fullWidth }, animationSpec = tween(300))
         },
@@ -50,6 +51,15 @@ fun AppNavigation() {
             slideOutHorizontally(targetOffsetX = { fullWidth -> fullWidth }, animationSpec = tween(300))
         }
     ) {
+        composable("checkout") {
+            CheckoutScreen(
+                onChargeClicked = { formattedAmount ->
+                    println("Stora POS Log: Melakukan Charge Sebesar $formattedAmount")
+                }
+            )
+        }
+
+
         composable("login") {
             LoginScreen(
                 onNavigateToSignUp = { navController.navigate("signup") },
