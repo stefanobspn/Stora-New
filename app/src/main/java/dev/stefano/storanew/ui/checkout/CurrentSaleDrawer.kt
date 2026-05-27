@@ -66,47 +66,8 @@ fun CurrentSaleDrawer(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Custom amount",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = "Rp80,00",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Test item",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = "Rp8.000,00",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
+        SaleLineItem(label = "Custom amount", amount = "Rp80,00")
+        SaleLineItem(label = "Test item", amount = "Rp8.000,00")
 
         Spacer(modifier = Modifier.height(120.dp))
 
@@ -124,15 +85,39 @@ fun CurrentSaleDrawer(
     }
 }
 
+@Composable
+private fun SaleLineItem(
+    label: String,
+    amount: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Text(
+            text = amount,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}
+
 @Preview(name = "Light Mode", showBackground = true)
 @Composable
 fun CurrentSaleDrawerPreview() {
     StoraNewTheme(darkTheme = false) {
         Surface(color = MaterialTheme.colorScheme.surface) {
-            CurrentSaleDrawer(
-                onDismissRequest = {},
-                onChargeClicked = {}
-            )
+            CurrentSaleDrawer(onDismissRequest = {}, onChargeClicked = {})
         }
     }
 }
@@ -142,10 +127,7 @@ fun CurrentSaleDrawerPreview() {
 fun CurrentSaleDrawerDarkPreview() {
     StoraNewTheme(darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.surface) {
-            CurrentSaleDrawer(
-                onDismissRequest = {},
-                onChargeClicked = {}
-            )
+            CurrentSaleDrawer(onDismissRequest = {}, onChargeClicked = {})
         }
     }
 }

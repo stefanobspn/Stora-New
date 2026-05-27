@@ -1,13 +1,29 @@
 package dev.stefano.storanew.ui.checkout
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -15,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.stefano.storanew.core.util.ThousandSeparatorTransformation
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraTextField
 import dev.stefano.storanew.ui.theme.StoraNewTheme
@@ -65,10 +82,8 @@ fun CreateItemScreen(
                 .padding(horizontal = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-
             Spacer(modifier = Modifier.height(16.dp))
 
-            // NAME
             StoraTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -78,7 +93,6 @@ fun CreateItemScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // DESCRIPTION
             StoraTextField(
                 value = description,
                 onValueChange = { description = it },
@@ -98,27 +112,20 @@ fun CreateItemScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // PRICE
             StoraTextField(
                 value = price,
                 onValueChange = { newValue ->
                     val digitsOnly = newValue.filter { it.isDigit() }
-
-                    if (digitsOnly.length <= 9) {
-                        price = digitsOnly
-                    }
+                    if (digitsOnly.length <= 9) price = digitsOnly
                 },
                 placeholderText = "Price",
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 visualTransformation = ThousandSeparatorTransformation(),
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // UNIT
             StoraTextField(
                 value = unit,
                 onValueChange = { unit = it },
@@ -128,32 +135,18 @@ fun CreateItemScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // STOCK
             StoraTextField(
                 value = stock,
-                onValueChange = { newValue ->
-                    stock = newValue.filter { it.isDigit() }
-                },
+                onValueChange = { newValue -> stock = newValue.filter { it.isDigit() } },
                 placeholderText = "Stock Amount",
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(48.dp))
 
             StoraButton(
-                onClick = {
-                    val parsedPrice = price.toLongOrNull() ?: 0L
-                    val parsedStock = stock.toIntOrNull() ?: 0
-
-                    // nanti tinggal save ke DB
-                    println(parsedPrice)
-                    println(parsedStock)
-
-                    onSaveClicked()
-                },
+                onClick = onSaveClicked,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -173,10 +166,7 @@ fun CreateItemScreen(
 @Composable
 fun CreateItemScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        CreateItemScreen(
-            onBackClicked = {},
-            onSaveClicked = {}
-        )
+        CreateItemScreen(onBackClicked = {}, onSaveClicked = {})
     }
 }
 
@@ -184,9 +174,6 @@ fun CreateItemScreenPreview() {
 @Composable
 fun CreateItemScreenDarkPreview() {
     StoraNewTheme(darkTheme = true) {
-        CreateItemScreen(
-            onBackClicked = {},
-            onSaveClicked = {}
-        )
+        CreateItemScreen(onBackClicked = {}, onSaveClicked = {})
     }
 }
