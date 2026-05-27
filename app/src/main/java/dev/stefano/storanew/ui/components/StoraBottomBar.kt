@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,10 +36,16 @@ import androidx.compose.ui.unit.sp
 import dev.stefano.storanew.R
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
-private data class StoraTabInternalItem(
+private data class BottomTabItem(
     val title: String,
     val iconRes: Int,
-    val badgeCount: Int = 0 
+    val badgeCount: Int = 0
+)
+
+private val bottomTabs = listOf(
+    BottomTabItem(title = "Checkout", iconRes = R.drawable.ic_checkout),
+    BottomTabItem(title = "Transaction", iconRes = R.drawable.ic_transaction),
+    BottomTabItem(title = "More", iconRes = R.drawable.ic_more)
 )
 
 @Composable
@@ -49,24 +54,10 @@ fun StoraBottomBar(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
     previewBadges: Map<String, Int>? = null
-){
-    val tabs = listOf(
-        StoraTabInternalItem(
-            title = "Checkout",
-            iconRes = R.drawable.ic_checkout,
-            badgeCount = previewBadges?.get("Checkout") ?: 0
-        ),
-        StoraTabInternalItem(
-            title = "Transaction",
-            iconRes = R.drawable.ic_transaction,
-            badgeCount = previewBadges?.get("Transaction") ?: 0
-        ),
-        StoraTabInternalItem(
-            title = "More",
-            iconRes = R.drawable.ic_more,
-            badgeCount = previewBadges?.get("More") ?: 0
-        )
-    )
+) {
+    val tabs = bottomTabs.map { tab ->
+        tab.copy(badgeCount = previewBadges?.get(tab.title) ?: 0)
+    }
 
     Column(
         modifier = modifier
@@ -74,10 +65,7 @@ fun StoraBottomBar(
             .background(MaterialTheme.colorScheme.surface)
             .navigationBarsPadding()
     ) {
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
-            thickness = 1.dp
-        )
+        StoraDivider()
 
         Row(
             modifier = Modifier
@@ -95,7 +83,8 @@ fun StoraBottomBar(
                         .weight(1f)
                         .fillMaxHeight()
                         .background(
-                            color = if (isSelected) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f) else Color.Transparent,
+                            color = if (isSelected) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f)
+                            else Color.Transparent,
                             shape = RoundedCornerShape(12.dp)
                         )
                         .clickable(
@@ -164,10 +153,7 @@ fun StoraBottomBarPreview() {
         StoraBottomBar(
             selectedIndex = 0,
             onTabSelected = {},
-            previewBadges = mapOf(
-                "Transaction" to 1,
-                "Notifications" to 3
-            )
+            previewBadges = mapOf("Transaction" to 1)
         )
     }
 }
@@ -179,11 +165,7 @@ fun StoraBottomBarDarkPreview() {
         StoraBottomBar(
             selectedIndex = 0,
             onTabSelected = {},
-            previewBadges = mapOf(
-                "Transaction" to 1,
-                "Notifications" to 3
-            )
+            previewBadges = mapOf("Transaction" to 1)
         )
     }
 }
-

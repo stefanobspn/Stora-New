@@ -51,13 +51,15 @@ fun SignUpScreen(
     var isPasswordVisible by remember { mutableStateOf(false) }
     var isAgreed by remember { mutableStateOf(false) }
 
+    val isFormValid = isAgreed && email.isNotEmpty() && password.isNotEmpty()
+
     StoraScreenWrapper {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick =  onNavigateBack) {
+            IconButton(onClick = onNavigateBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
@@ -67,8 +69,8 @@ fun SignUpScreen(
             }
 
             StoraButton(
-                onClick = { if (isAgreed) onSignUpSubmit(email, password) },
-                enabled = isAgreed && email.isNotEmpty() && password.isNotEmpty(),
+                onClick = { if (isFormValid) onSignUpSubmit(email, password) },
+                enabled = isFormValid,
                 height = 44.dp
             ) {
                 Text(text = "Create Account", fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -134,7 +136,9 @@ fun SignUpScreen(
             }
 
             Row(
-                modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
+                modifier = Modifier
+                    .padding(top = 16.dp)
+                    .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
@@ -158,19 +162,13 @@ fun SignUpScreen(
             }
         }
     }
-
 }
-
-
 
 @Preview(name = "Light")
 @Composable
 fun SignUpScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        SignUpScreen(
-            onNavigateBack = {},
-            onSignUpSubmit = { _, _ -> }
-        )
+        SignUpScreen(onNavigateBack = {}, onSignUpSubmit = { _, _ -> })
     }
 }
 
@@ -178,9 +176,6 @@ fun SignUpScreenPreview() {
 @Composable
 fun SignUpScreenDarkPreview() {
     StoraNewTheme(darkTheme = true) {
-        SignUpScreen(
-            onNavigateBack = {},
-            onSignUpSubmit = { _, _ -> }
-        )
+        SignUpScreen(onNavigateBack = {}, onSignUpSubmit = { _, _ -> })
     }
 }
