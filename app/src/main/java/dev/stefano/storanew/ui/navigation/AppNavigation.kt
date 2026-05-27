@@ -13,6 +13,7 @@ import dev.stefano.storanew.ui.auth.PasswordScreen
 import dev.stefano.storanew.ui.auth.SignInScreen
 import dev.stefano.storanew.ui.auth.SignUpScreen
 import dev.stefano.storanew.ui.checkout.CheckoutScreen
+import dev.stefano.storanew.ui.checkout.CreateItemScreen
 
 @Composable
 fun AppNavigation() {
@@ -36,7 +37,15 @@ fun AppNavigation() {
     ) {
         composable(NavRoutes.CHECKOUT) {
             CheckoutScreen(
-                onChargeClicked = {}
+                onChargeClicked = {},
+                onCreateItemClicked = { navController.navigate(NavRoutes.CREATE_ITEM) }
+            )
+        }
+
+        composable(NavRoutes.CREATE_ITEM) {
+            CreateItemScreen(
+                onBackClicked = { navController.popBackStack() },
+                onSaveClicked = { navController.popBackStack() }
             )
         }
 
@@ -51,7 +60,6 @@ fun AppNavigation() {
             SignInScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onContinueClicked = { email -> navController.navigate(NavRoutes.passwordRoute(email)) },
-                onGoogleSignInClicked = { navController.navigate(NavRoutes.DEVICE_SETTINGS) }
             )
         }
 
