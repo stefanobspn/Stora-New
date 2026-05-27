@@ -1,18 +1,12 @@
 package dev.stefano.storanew.ui.auth
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -29,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.stefano.storanew.ui.components.StoraButton
+import dev.stefano.storanew.ui.components.StoraScreenWrapper
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 @Composable
@@ -36,18 +32,11 @@ fun DeviceSettingsScreen(
     onStartUsingApp: () -> Unit
 ) {
     var nearbyDevicesEnabled by remember { mutableStateOf(false) }
-
     val isAllPermissionsGranted = nearbyDevicesEnabled
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.Start
-    ) {
+
+    StoraScreenWrapper {
         Text(
-            text = "Device settings",
+            text = "Device Settings",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
@@ -55,32 +44,19 @@ fun DeviceSettingsScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            PermissionSettingItem(
-                title = "Enable nearby devices",
-                description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
-                checked = nearbyDevicesEnabled,
-                onCheckedChange = { nearbyDevicesEnabled = it }
-            )
-        }
+        PermissionSettingItem(
+            title = "Enable nearby devices",
+            description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
+            checked = nearbyDevicesEnabled,
+            onCheckedChange = { nearbyDevicesEnabled = it }
+        )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
-        Button(
+        StoraButton(
             onClick = onStartUsingApp,
             enabled = isAllPermissionsGranted,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                disabledContainerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.08f),
-                disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-            ),
-            shape = CircleShape
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 text = "Start using Stora",
@@ -89,7 +65,6 @@ fun DeviceSettingsScreen(
             )
         }
     }
-
 }
 
 @Composable

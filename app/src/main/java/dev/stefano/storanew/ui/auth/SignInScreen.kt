@@ -1,29 +1,19 @@
 package dev.stefano.storanew.ui.auth
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +30,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.stefano.storanew.R
+import dev.stefano.storanew.ui.components.StoraButton
+import dev.stefano.storanew.ui.components.StoraScreenWrapper
+import dev.stefano.storanew.ui.components.StoraTextField
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 @Composable
@@ -50,18 +43,9 @@ fun SignInScreen(
 ) {
     var inputUsername by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.Start
-    ) {
-        IconButton(
-            onClick = onNavigateBack,
-        ) {
-            Icon(
+    StoraScreenWrapper {
+        IconButton(onClick = onNavigateBack) {
+            Icon (
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
                 tint = MaterialTheme.colorScheme.onBackground,
@@ -80,40 +64,18 @@ fun SignInScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        OutlinedTextField(
+        StoraTextField(
             value = inputUsername,
             onValueChange = { inputUsername = it },
-            placeholder = {
-                Text(
-                    text = "Email or phone number",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedBorderColor = MaterialTheme.colorScheme.onBackground,
-                unfocusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
-                cursorColor = MaterialTheme.colorScheme.onBackground
-            )
+            placeholderText = "Email or phone number",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
+        StoraButton(
             onClick = { onContinueClicked(inputUsername) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            shape = CircleShape
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 text = "Continue",
@@ -147,18 +109,13 @@ fun SignInScreen(
             )
         }
 
+
         Spacer(modifier = Modifier.height(32.dp))
 
-        Button(
+        StoraButton(
             onClick = onGoogleSignInClicked,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onBackground
-            ), 
-            shape = CircleShape
+            modifier = Modifier.fillMaxWidth(),
+            isPrimary = false
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -172,16 +129,14 @@ fun SignInScreen(
                         .size(24.dp),
                     tint = Color.Unspecified
                 )
-                
+
                 Text(
                     text = "Sign in with Google",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
-
         }
-
     }
 }
 
