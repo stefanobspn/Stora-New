@@ -1,8 +1,15 @@
 package dev.stefano.storanew.ui.checkout
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,7 +33,7 @@ fun TransactionSuccessScreen(
 ) {
     Scaffold(
         topBar = {
-            Box(
+            androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
@@ -52,6 +59,7 @@ fun TransactionSuccessScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(40.dp))
+
             Text(
                 text = "$changeAmount change",
                 fontSize = 32.sp,
@@ -59,14 +67,15 @@ fun TransactionSuccessScreen(
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
+
             Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = "Out of $totalPaidAmount",
                 fontSize = 24.sp,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                 textAlign = TextAlign.Center
             )
-
 
             Spacer(modifier = Modifier.weight(1f))
 
@@ -98,16 +107,10 @@ fun TransactionSuccessScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Button(
+                StoraButton(
                     onClick = onNoReceiptClicked,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
-                        contentColor = MaterialTheme.colorScheme.onBackground
-                    ),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
+                    isPrimary = false,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = "No receipt",
