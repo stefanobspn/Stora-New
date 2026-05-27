@@ -62,11 +62,6 @@ fun StoraBottomBar(
             badgeCount = previewBadges?.get("Transaction") ?: 0
         ),
         StoraTabInternalItem(
-            title = "Setup",
-            iconRes = R.drawable.ic_setup,
-            badgeCount = previewBadges?.get("Setup") ?: 0
-        ),
-        StoraTabInternalItem(
             title = "More",
             iconRes = R.drawable.ic_more,
             badgeCount = previewBadges?.get("More") ?: 0
