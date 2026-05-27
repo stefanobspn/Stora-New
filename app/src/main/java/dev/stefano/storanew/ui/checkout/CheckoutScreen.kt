@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import dev.stefano.storanew.core.util.formatRupiah
 import dev.stefano.storanew.ui.components.StoraBottomBar
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
@@ -40,11 +42,15 @@ private val checkoutTabs = listOf("Keypad", "Library")
 
 @Composable
 fun CheckoutScreen(
-    onChargeClicked: (String) -> Unit
+    onChargeClicked: (String) -> Unit,
+    onCreateItemClicked: () -> Unit,
+    viewModel: CheckoutViewModel = hiltViewModel()
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var amountText by remember { mutableStateOf("0") }
     var currentNavigationIndex by remember { mutableIntStateOf(0) }
+
+    val libraryItems by viewModel.libraryItems.collectAsState()
 
     val formattedAmount = remember(amountText) {
         val parsed = amountText.toLongOrNull() ?: 0L
@@ -101,6 +107,8 @@ fun CheckoutScreen(
                 } else {
                     LibraryContent(
                         formattedAmount = formattedAmount,
+                        products = libraryItems,
+                        onCreateItemClicked = onCreateItemClicked,
                         onChargeClicked = { onChargeClicked(formattedAmount) },
                         modifier = Modifier.weight(1f)
                     )
@@ -160,6 +168,9 @@ private fun CheckoutTabRow(
 @Composable
 fun CheckoutScreenKeypadPreview() {
     StoraNewTheme(darkTheme = false) {
-        CheckoutScreen(onChargeClicked = {})
+        CheckoutScreen(
+            onChargeClicked = {},
+            onCreateItemClicked = {}
+        )
     }
 }
