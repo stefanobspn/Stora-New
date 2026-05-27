@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.stefano.storanew.ui.auth.DeviceSettingsScreen
 import dev.stefano.storanew.ui.auth.LoginScreen
+import dev.stefano.storanew.ui.auth.PasswordScreen
 import dev.stefano.storanew.ui.auth.SignInScreen
 import dev.stefano.storanew.ui.auth.SignUpScreen
 import dev.stefano.storanew.ui.theme.StoraNewTheme
@@ -59,8 +60,19 @@ fun AppNavigation() {
         composable("signin") {
             SignInScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onContinueClicked = { _ -> navController.navigate("device_settings") },
+                onContinueClicked = { email -> navController.navigate("password/$email") },
                 onGoogleSignInClicked = { navController.navigate("device_settings") }
+            )
+        }
+
+        composable("password/{email}") { backStackEntry ->
+            val email = backStackEntry.arguments?.getString("email") ?: ""
+            PasswordScreen(
+                emailPassed = email,
+                onNavigateBack = { navController.popBackStack() },
+                onChangeEmailClicked = { navController.popBackStack() },
+                onForgotPasswordClicked = { /* soon */ },
+                onSignInSubmit = { _ -> navController.navigate("device_settings") }
             )
         }
 

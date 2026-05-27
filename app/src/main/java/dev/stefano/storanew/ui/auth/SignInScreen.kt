@@ -42,6 +42,7 @@ fun SignInScreen(
     onGoogleSignInClicked: () -> Unit
 ) {
     var inputUsername by remember { mutableStateOf("") }
+    val isButtonEnabled = inputUsername.isNotBlank()
 
     StoraScreenWrapper {
         IconButton(onClick = onNavigateBack) {
@@ -75,6 +76,7 @@ fun SignInScreen(
 
         StoraButton(
             onClick = { onContinueClicked(inputUsername) },
+            enabled = isButtonEnabled,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
