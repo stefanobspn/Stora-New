@@ -1,6 +1,5 @@
 package dev.stefano.storanew.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.stefano.storanew.R
 import dev.stefano.storanew.ui.components.StoraButton
+import dev.stefano.storanew.ui.components.StoraDividerWithLabel
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
 import dev.stefano.storanew.ui.components.StoraTextField
 import dev.stefano.storanew.ui.theme.StoraNewTheme
@@ -46,7 +45,7 @@ fun SignInScreen(
 
     StoraScreenWrapper {
         IconButton(onClick = onNavigateBack) {
-            Icon (
+            Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
                 tint = MaterialTheme.colorScheme.onBackground,
@@ -88,29 +87,7 @@ fun SignInScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            HorizontalDivider(
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
-            )
-
-            Text(
-                text = "or",
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                fontSize = 16.sp
-            )
-
-            HorizontalDivider(
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
-            )
-        }
-
+        StoraDividerWithLabel(label = "or")
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -120,8 +97,7 @@ fun SignInScreen(
             isPrimary = false
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_google),
