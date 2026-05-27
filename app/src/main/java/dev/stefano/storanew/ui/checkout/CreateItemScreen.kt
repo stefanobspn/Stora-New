@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import dev.stefano.storanew.core.util.ThousandSeparatorTransformation
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraTextField
@@ -41,13 +43,20 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 fun CreateItemScreen(
     onBackClicked: () -> Unit,
     onSaveClicked: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: CreateItemViewModel = hiltViewModel()
 ) {
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
     var unit by remember { mutableStateOf("") }
     var stock by remember { mutableStateOf("") }
+
+    LaunchedEffect(viewModel) {
+        viewModel.saveSuccessEvent.collect {
+            onSaveClicked()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -146,7 +155,15 @@ fun CreateItemScreen(
             Spacer(modifier = Modifier.height(48.dp))
 
             StoraButton(
-                onClick = onSaveClicked,
+                onClick = {
+                    viewModel.saveItem(
+                        name = name,
+                        description = description,
+                        priceText = price,
+                        unit = unit,
+                        stockText = stock
+                    )
+                },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
