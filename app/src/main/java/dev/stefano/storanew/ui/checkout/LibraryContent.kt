@@ -2,19 +2,33 @@ package dev.stefano.storanew.ui.checkout
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Inventory
-import androidx.compose.material.icons.filled.LocalActivity
-import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.VolunteerActivism
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,16 +37,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.stefano.storanew.core.util.formatRupiahWhole
+import dev.stefano.storanew.domain.model.Item
 import dev.stefano.storanew.ui.components.StoraButton
+import dev.stefano.storanew.ui.components.StoraDivider
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 @Composable
 fun LibraryContent(
     formattedAmount: String,
+    products: List<Item>,
+    onCreateItemClicked: () -> Unit,
     onChargeClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
+
+    val filteredProducts = remember(products, searchQuery) {
+        if (searchQuery.isBlank()) {
+            products
+        } else {
+            products.filter {
+                it.name.contains(searchQuery, ignoreCase = true) ||
+                it.description.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         Column(
@@ -72,13 +102,26 @@ fun LibraryContent(
 
             LibraryCategoryRow(title = "Items", icon = Icons.Default.Inventory)
 
+            if (filteredProducts.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(24.dp))
+                filteredProducts.forEach { item ->
+                    LibraryProductRow(
+                        title = item.name,
+                        subtitle = "${item.stock} ${item.unit}",
+                        price = formatRupiahWhole(item.price),
+                        icon = Icons.Default.Inventory,
+                        iconBg = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clickable { },
+                    .clickable { onCreateItemClicked() },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -94,7 +137,6 @@ fun LibraryContent(
 
         StoraButton(
             onClick = onChargeClicked,
-            enabled = true,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -138,14 +180,14 @@ private fun LibraryCategoryRow(
                 .weight(1f)
                 .fillMaxHeight()
                 .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
             )
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -154,10 +196,7 @@ private fun LibraryCategoryRow(
             )
         }
     }
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
-        thickness = 1.dp
-    )
+    StoraDivider()
 }
 
 @Composable
@@ -195,10 +234,11 @@ private fun LibraryProductRow(
                 .weight(1f)
                 .fillMaxHeight()
                 .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(verticalArrangement = Arrangement.Center) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
                     text = title,
                     fontSize = 18.sp,
@@ -219,10 +259,7 @@ private fun LibraryProductRow(
             )
         }
     }
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
-        thickness = 1.dp
-    )
+    StoraDivider()
 }
 
 @Preview(name = "Library Content Component", showBackground = true)
@@ -231,6 +268,8 @@ fun LibraryContentPreview() {
     StoraNewTheme {
         LibraryContent(
             formattedAmount = "Rp0,00",
+            products = emptyList(),
+            onCreateItemClicked = {},
             onChargeClicked = {}
         )
     }
