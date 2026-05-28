@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -23,15 +25,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.stefano.storanew.core.util.formatRupiah
+import dev.stefano.storanew.domain.model.CartItem
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 @Composable
 fun CurrentSaleDrawer(
+    cartItems: List<CartItem>,
+    totalAmountFormatted: String,
     onDismissRequest: () -> Unit,
     onChargeClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val totalCount = cartItems.sumOf { it.quantity }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -55,7 +63,7 @@ fun CurrentSaleDrawer(
             }
 
             Text(
-                text = "Current sale (2)",
+                text = "Current sale ($totalCount)",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -66,17 +74,27 @@ fun CurrentSaleDrawer(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        SaleLineItem(label = "Custom amount", amount = "Rp80,00")
-        SaleLineItem(label = "Test item", amount = "Rp8.000,00")
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+        ) {
+            cartItems.forEach { item ->
+                val priceFormatted = formatRupiah(item.priceInCents * item.quantity)
+                val label = if (item.quantity > 1) "${item.name} x${item.quantity}" else item.name
+                SaleLineItem(label = label, amount = priceFormatted)
+            }
+        }
 
-        Spacer(modifier = Modifier.height(120.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         StoraButton(
             onClick = onChargeClicked,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Charge Rp8.080,00",
+                text = "Charge $totalAmountFormatted",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -117,17 +135,15 @@ private fun SaleLineItem(
 fun CurrentSaleDrawerPreview() {
     StoraNewTheme(darkTheme = false) {
         Surface(color = MaterialTheme.colorScheme.surface) {
-            CurrentSaleDrawer(onDismissRequest = {}, onChargeClicked = {})
-        }
-    }
-}
-
-@Preview(name = "Dark Mode", showBackground = true)
-@Composable
-fun CurrentSaleDrawerDarkPreview() {
-    StoraNewTheme(darkTheme = true) {
-        Surface(color = MaterialTheme.colorScheme.surface) {
-            CurrentSaleDrawer(onDismissRequest = {}, onChargeClicked = {})
+            CurrentSaleDrawer(
+                cartItems = listOf(
+                    CartItem("Custom amount", 8000),
+                    CartItem("Test item", 800000)
+                ),
+                totalAmountFormatted = "Rp8.080,00",
+                onDismissRequest = {},
+                onChargeClicked = {}
+            )
         }
     }
 }

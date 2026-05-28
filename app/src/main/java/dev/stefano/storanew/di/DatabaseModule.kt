@@ -21,10 +21,10 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
         return Room.databaseBuilder(
-            context,
-            AppDatabase::class.java,
-            "stora_database"
-        ).fallbackToDestructiveMigration().build()
+                context,
+                AppDatabase::class.java,
+                "stora_database"
+            ).fallbackToDestructiveMigration(false).build()
     }
 
     @Provides

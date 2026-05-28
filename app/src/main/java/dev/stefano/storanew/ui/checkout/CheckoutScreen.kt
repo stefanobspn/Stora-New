@@ -15,9 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -40,6 +43,7 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 private val checkoutTabs = listOf("Keypad", "Library")
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckoutScreen(
     onChargeClicked: (String) -> Unit,
@@ -49,8 +53,13 @@ fun CheckoutScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var amountText by remember { mutableStateOf("0") }
     var currentNavigationIndex by remember { mutableIntStateOf(0) }
+    var showSaleDrawer by remember { mutableStateOf(false) }
 
     val libraryItems by viewModel.libraryItems.collectAsState()
+    val cartItems by viewModel.cartItems.collectAsState()
+
+    val totalQuantity = cartItems.sumOf { it.quantity }
+    val totalAmountInCents = cartItems.sumOf { it.priceInCents * it.quantity }
 
     val formattedAmount = remember(amountText) {
         val parsed = amountText.toLongOrNull() ?: 0L
@@ -63,6 +72,40 @@ fun CheckoutScreen(
             amountText.length <= 6 -> 50.sp
             amountText.length <= 8 -> 40.sp
             else -> 32.sp
+        }
+    }
+
+    // Determine total transaction amount including unsaved typed keypad values
+    val currentTypedVal = amountText.toLongOrNull() ?: 0L
+    val totalCombinedCents = totalAmountInCents + currentTypedVal
+    val totalAmountFormatted = formatRupiah(totalCombinedCents)
+
+    // Determine the button parameters dynamically
+    val showReviewButton = totalQuantity > 1 || (totalQuantity == 1 && amountText != "0")
+    val chargeButtonText = when {
+        showReviewButton -> "Review Sale (${totalQuantity + if (amountText != "0") 1 else 0})"
+        totalQuantity == 1 -> "Charge ${formatRupiah(totalAmountInCents)}"
+        amountText != "0" -> "Charge $formattedAmount"
+        else -> "Charge Rp0,00"
+    }
+
+    val isChargeButtonEnabled = totalQuantity > 0 || amountText != "0"
+
+    val onButtonSubmit = {
+        if (showReviewButton) {
+            if (amountText != "0") {
+                viewModel.addCustomAmount(amountText)
+                amountText = "0"
+            }
+            showSaleDrawer = true
+        } else {
+            // Direct charge
+            val finalAmount = if (totalQuantity == 1) {
+                formatRupiah(totalAmountInCents)
+            } else {
+                formattedAmount
+            }
+            onChargeClicked(finalAmount)
         }
     }
 
@@ -91,29 +134,61 @@ fun CheckoutScreen(
                         formattedAmount = formattedAmount,
                         displayFontSize = displayFontSize,
                         amountText = amountText,
+                        chargeButtonText = chargeButtonText,
+                        isChargeButtonEnabled = isChargeButtonEnabled,
                         onKeyClick = { key ->
                             when {
                                 key == "C" -> amountText = "0"
-                                key != "+" -> {
+                                key == "+" -> {
+                                    if (amountText != "0") {
+                                        viewModel.addCustomAmount(amountText)
+                                        amountText = "0"
+                                    }
+                                }
+                                else -> {
                                     amountText = if (amountText == "0") key
                                     else if (amountText.length < 11) amountText + key
                                     else amountText
                                 }
                             }
                         },
-                        onChargeClicked = { onChargeClicked(formattedAmount) },
+                        onChargeClicked = onButtonSubmit,
                         modifier = Modifier.weight(1f)
                     )
                 } else {
                     LibraryContent(
                         formattedAmount = formattedAmount,
                         products = libraryItems,
+                        chargeButtonText = chargeButtonText,
+                        isChargeButtonEnabled = isChargeButtonEnabled,
                         onCreateItemClicked = onCreateItemClicked,
-                        onChargeClicked = { onChargeClicked(formattedAmount) },
+                        onProductClicked = { product ->
+                            viewModel.addProductToCart(product)
+                        },
+                        onChargeClicked = onButtonSubmit,
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
+        }
+    }
+
+    if (showSaleDrawer) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showSaleDrawer = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            CurrentSaleDrawer(
+                cartItems = cartItems,
+                totalAmountFormatted = formatRupiah(totalAmountInCents),
+                onDismissRequest = { showSaleDrawer = false },
+                onChargeClicked = {
+                    showSaleDrawer = false
+                    onChargeClicked(formatRupiah(totalAmountInCents))
+                }
+            )
         }
     }
 }

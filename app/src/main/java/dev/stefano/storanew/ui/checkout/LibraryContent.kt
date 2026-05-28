@@ -2,6 +2,7 @@ package dev.stefano.storanew.ui.checkout
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,10 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 fun LibraryContent(
     formattedAmount: String,
     products: List<Item>,
+    chargeButtonText: String,
+    isChargeButtonEnabled: Boolean,
     onCreateItemClicked: () -> Unit,
+    onProductClicked: (Item) -> Unit,
     onChargeClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -110,7 +114,8 @@ fun LibraryContent(
                         subtitle = "${item.stock} ${item.unit}",
                         price = formatRupiahWhole(item.price),
                         icon = Icons.Default.Inventory,
-                        iconBg = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)
+                        iconBg = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
+                        modifier = Modifier.clickable { onProductClicked(item) }
                     )
                 }
             }
@@ -137,10 +142,11 @@ fun LibraryContent(
 
         StoraButton(
             onClick = onChargeClicked,
+            enabled = isChargeButtonEnabled,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Charge $formattedAmount",
+                text = chargeButtonText,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -205,13 +211,13 @@ private fun LibraryProductRow(
     subtitle: String,
     price: String,
     icon: ImageVector,
-    iconBg: Color
+    iconBg: Color,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
-            .clickable { },
+            .height(72.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -269,7 +275,10 @@ fun LibraryContentPreview() {
         LibraryContent(
             formattedAmount = "Rp0,00",
             products = emptyList(),
+            chargeButtonText = "Charge Rp0,00",
+            isChargeButtonEnabled = true,
             onCreateItemClicked = {},
+            onProductClicked = {},
             onChargeClicked = {}
         )
     }
