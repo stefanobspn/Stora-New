@@ -1,5 +1,6 @@
 package dev.stefano.storanew.ui.checkout
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -34,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,11 +54,14 @@ fun LibraryContent(
     chargeButtonText: String,
     isChargeButtonEnabled: Boolean,
     onCreateItemClicked: () -> Unit,
+    onCategoryClicked: () -> Unit,
     onProductClicked: (Item) -> Unit,
     onChargeClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val filteredProducts = remember(products, searchQuery) {
         if (searchQuery.isBlank()) {
@@ -68,88 +74,197 @@ fun LibraryContent(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-        ) {
-            TextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = {
-                    Text(
-                        text = "Search",
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
-                        fontSize = 18.sp
+    if (isLandscape) {
+        Row(modifier = modifier.fillMaxSize()) {
+            // Left Column: Search & Products List (Scrollable)
+            Column(
+                modifier = Modifier
+                    .weight(1.2f)
+                    .fillMaxHeight()
+                    .padding(end = 16.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            text = "Search",
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                            fontSize = 18.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    },
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f),
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)
                     )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    focusedIndicatorColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f),
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)
                 )
-            )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            LibraryCategoryRow(title = "Items", icon = Icons.Default.Inventory)
+                LibraryCategoryRow(
+                    title = "Items",
+                    icon = Icons.Default.Inventory,
+                    onClick = onCategoryClicked
+                )
 
-            if (filteredProducts.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(24.dp))
-                filteredProducts.forEach { item ->
-                    LibraryProductRow(
-                        title = item.name,
-                        subtitle = "${item.stock} ${item.unit}",
-                        price = formatRupiahWhole(item.price),
-                        icon = Icons.Default.Inventory,
-                        iconBg = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
-                        modifier = Modifier.clickable { onProductClicked(item) }
+                if (filteredProducts.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    filteredProducts.forEach { item ->
+                        LibraryProductRow(
+                            title = item.name,
+                            subtitle = "${item.stock} ${item.unit}",
+                            price = formatRupiahWhole(item.price),
+                            icon = Icons.Default.Inventory,
+                            iconBg = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
+                            modifier = Modifier.clickable { onProductClicked(item) }
+                        )
+                    }
+                }
+            }
+            
+            Column(
+                modifier = Modifier
+                    .weight(0.8f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .clickable { onCreateItemClicked() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Create a new item",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                StoraButton(
+                    onClick = onChargeClicked,
+                    enabled = isChargeButtonEnabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text(
+                        text = chargeButtonText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Box(
+        }
+    } else {
+        // Portrait Mode
+        Column(modifier = modifier.fillMaxSize()) {
+            Column(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .clickable { onCreateItemClicked() },
-                contentAlignment = Alignment.Center
+                    .verticalScroll(rememberScrollState())
+            ) {
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            text = "Search",
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                            fontSize = 18.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    },
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f),
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LibraryCategoryRow(
+                    title = "Items",
+                    icon = Icons.Default.Inventory,
+                    onClick = onCategoryClicked
+                )
+
+                if (filteredProducts.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    filteredProducts.forEach { item ->
+                        LibraryProductRow(
+                            title = item.name,
+                            subtitle = "${item.stock} ${item.unit}",
+                            price = formatRupiahWhole(item.price),
+                            icon = Icons.Default.Inventory,
+                            iconBg = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
+                            modifier = Modifier.clickable { onProductClicked(item) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clickable { onCreateItemClicked() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Create a new item",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            StoraButton(
+                onClick = onChargeClicked,
+                enabled = isChargeButtonEnabled,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Create a new item",
-                    color = MaterialTheme.colorScheme.onBackground,
+                    text = chargeButtonText,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        StoraButton(
-            onClick = onChargeClicked,
-            enabled = isChargeButtonEnabled,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = chargeButtonText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
         }
     }
 }
@@ -157,26 +272,27 @@ fun LibraryContent(
 @Composable
 private fun LibraryCategoryRow(
     title: String,
-    icon: ImageVector
+    icon: ImageVector,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .clickable { },
+            .clickable { onClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .width(60.dp)
-                .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)),
+                .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.surface,
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -278,6 +394,7 @@ fun LibraryContentPreview() {
             chargeButtonText = "Charge Rp0,00",
             isChargeButtonEnabled = true,
             onCreateItemClicked = {},
+            onCategoryClicked = {},
             onProductClicked = {},
             onChargeClicked = {}
         )
