@@ -6,7 +6,8 @@ import java.nio.charset.StandardCharsets
 
 object NavRoutes {
     const val CHECKOUT = "checkout"
-    const val CREATE_ITEM = "create_item"
+    const val CREATE_ITEM = "create_item?itemId={itemId}"
+    const val ITEM_MANAGEMENT = "item_management"
     const val LOGIN = "login"
     const val SIGN_IN = "signin"
     const val SIGN_UP = "signup"
@@ -19,6 +20,9 @@ object NavRoutes {
     const val MORE = "more"
     const val PRINTER = "printer"
     const val TRANSACTION_DETAIL = "transaction_detail/{amount}/{date}/{receipt}"
+
+    fun createItemRoute(itemId: Long = 0L): String =
+        if (itemId > 0L) "create_item?itemId=$itemId" else "create_item"
 
     fun passwordRoute(email: String) = "password/$email"
 
