@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -26,8 +27,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,23 +39,53 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import dev.stefano.storanew.domain.model.Transaction
 import dev.stefano.storanew.ui.components.StoraBottomBar
 import dev.stefano.storanew.ui.components.StoraDivider
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
 import dev.stefano.storanew.ui.theme.StoraNewTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun TransactionScreen(
-    modifier: Modifier = Modifier
+    onCheckoutTabClicked: () -> Unit,
+    onMoreTabClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: TransactionViewModel = hiltViewModel()
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    var currentNavigationIndex by remember { mutableIntStateOf(1) }
+    val transactions by viewModel.transactionHistory.collectAsState()
+
+    val filteredTransactions = remember(transactions, searchQuery) {
+        if (searchQuery.isBlank()) {
+            transactions
+        } else {
+            transactions.filter {
+                it.amountFormatted.contains(searchQuery, ignoreCase = true) ||
+                it.description.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
+
+    val groupedTransactions = remember(filteredTransactions) {
+        filteredTransactions.groupBy {
+            SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.US).format(Date(it.timestamp))
+        }
+    }
 
     Scaffold(
         bottomBar = {
             StoraBottomBar(
-                selectedIndex = currentNavigationIndex,
-                onTabSelected = { currentNavigationIndex = it }
+                selectedIndex = 1,
+                onTabSelected = { index ->
+                    when (index) {
+                        0 -> onCheckoutTabClicked()
+                        2 -> onMoreTabClicked()
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -106,37 +137,53 @@ fun TransactionScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Text(
-                    text = "Today, May 27, 2026",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                if (groupedTransactions.isEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 64.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.History,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                            modifier = Modifier.size(72.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "No transactions found",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
+                        )
+                    }
+                } else {
+                    groupedTransactions.forEach { (dateHeader, txs) ->
+                        Text(
+                            text = dateHeader,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                StoraDivider()
+                        StoraDivider()
 
-                TransactionHistoryRow(
-                    amount = "Rp8.080,00",
-                    description = "Custom amount and Test item",
-                    time = "7:10 PM",
-                    isSelected = true
-                )
+                        txs.forEach { transaction ->
+                            TransactionHistoryRow(
+                                amount = transaction.amountFormatted,
+                                description = transaction.description,
+                                time = transaction.timeFormatted,
+                                isSelected = false
+                            )
+                        }
 
-                TransactionHistoryRow(
-                    amount = "No Sale",
-                    description = "",
-                    time = "5:46 PM",
-                    isSelected = false
-                )
-
-                TransactionHistoryRow(
-                    amount = "Rp85.500,00",
-                    description = "Custom amount and Custo...",
-                    time = "12:06 PM",
-                    isSelected = false
-                )
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
+                }
             }
         }
     }
@@ -216,14 +263,9 @@ private fun TransactionHistoryRow(
 @Composable
 fun TransactionScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        TransactionScreen()
-    }
-}
-
-@Preview(name = "Dark Mode", showBackground = true)
-@Composable
-fun TransactionScreenDarkPreview() {
-    StoraNewTheme(darkTheme = true) {
-        TransactionScreen()
+        TransactionScreen(
+            onCheckoutTabClicked = {},
+            onMoreTabClicked = {}
+        )
     }
 }

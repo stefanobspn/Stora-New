@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
 import dev.stefano.storanew.ui.components.StoraTextField
@@ -44,16 +46,20 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 @Composable
 fun SignUpScreen(
     onNavigateBack: () -> Unit,
-    onSignUpSubmit: (String, String) -> Unit
+    onSignUpSubmit: (String, String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
     var isAgreed by remember { mutableStateOf(false) }
 
-    val isFormValid = isAgreed && email.isNotEmpty() && password.isNotEmpty()
+    val authError by viewModel.authError.collectAsState()
+    val isFormValid = isAgreed && email.isNotEmpty() && password.length >= 8 && username.isNotEmpty()
 
-    StoraScreenWrapper {
+    StoraScreenWrapper(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -69,7 +75,13 @@ fun SignUpScreen(
             }
 
             StoraButton(
-                onClick = { if (isFormValid) onSignUpSubmit(email, password) },
+                onClick = {
+                    if (isFormValid) {
+                        viewModel.registerUser(username, email, password) {
+                            onSignUpSubmit(email, password)
+                        }
+                    }
+                },
                 enabled = isFormValid,
                 height = 44.dp
             ) {
@@ -103,8 +115,20 @@ fun SignUpScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             StoraTextField(
+                value = username,
+                onValueChange = {
+                    username = it
+                    viewModel.clearError()
+                },
+                placeholderText = "Username"
+            )
+
+            StoraTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    viewModel.clearError()
+                },
                 placeholderText = "Email",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
@@ -112,7 +136,10 @@ fun SignUpScreen(
             Column {
                 StoraTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        viewModel.clearError()
+                    },
                     placeholderText = "Password",
                     visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -130,8 +157,22 @@ fun SignUpScreen(
                 Text(
                     text = "Your password should have 8+ characters.",
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    color = if (password.length >= 8 || password.isEmpty()) {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
                     modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                )
+            }
+
+            if (authError != null) {
+                Text(
+                    text = authError!!,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(start = 4.dp)
                 )
             }
 
@@ -168,14 +209,6 @@ fun SignUpScreen(
 @Composable
 fun SignUpScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        SignUpScreen(onNavigateBack = {}, onSignUpSubmit = { _, _ -> })
-    }
-}
-
-@Preview(name = "Dark")
-@Composable
-fun SignUpScreenDarkPreview() {
-    StoraNewTheme(darkTheme = true) {
         SignUpScreen(onNavigateBack = {}, onSignUpSubmit = { _, _ -> })
     }
 }
