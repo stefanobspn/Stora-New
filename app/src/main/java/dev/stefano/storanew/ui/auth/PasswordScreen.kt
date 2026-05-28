@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
 import dev.stefano.storanew.ui.components.StoraTextField
@@ -42,12 +45,15 @@ fun PasswordScreen(
     onNavigateBack: () -> Unit,
     onChangeEmailClicked: () -> Unit,
     onForgotPasswordClicked: () -> Unit,
-    onSignInSubmit: (String) -> Unit
+    onSignInSubmit: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
     var password by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
+    val authError by viewModel.authError.collectAsState()
 
-    StoraScreenWrapper {
+    StoraScreenWrapper(modifier = modifier) {
         IconButton(onClick = onNavigateBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -94,7 +100,10 @@ fun PasswordScreen(
 
         StoraTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = {
+                password = it
+                viewModel.clearError()
+            },
             placeholderText = "Password",
             visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -108,6 +117,17 @@ fun PasswordScreen(
                 }
             }
         )
+
+        if (authError != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = authError!!,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 4.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -123,7 +143,11 @@ fun PasswordScreen(
         Spacer(modifier = Modifier.height(40.dp))
 
         StoraButton(
-            onClick = { onSignInSubmit(password) },
+            onClick = {
+                viewModel.authenticateUser(emailPassed, password) {
+                    onSignInSubmit(password)
+                }
+            },
             enabled = password.isNotEmpty(),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -140,20 +164,6 @@ fun PasswordScreen(
 @Composable
 fun PasswordScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        PasswordScreen(
-            emailPassed = "email@gmail.com",
-            onNavigateBack = {},
-            onChangeEmailClicked = {},
-            onForgotPasswordClicked = {},
-            onSignInSubmit = {}
-        )
-    }
-}
-
-@Preview(name = "Dark Mode")
-@Composable
-fun PasswordScreenDarkPreview() {
-    StoraNewTheme(darkTheme = true) {
         PasswordScreen(
             emailPassed = "email@gmail.com",
             onNavigateBack = {},
