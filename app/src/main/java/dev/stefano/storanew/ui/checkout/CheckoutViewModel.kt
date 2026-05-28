@@ -35,6 +35,13 @@ class CheckoutViewModel @Inject constructor(
     private val _cartItems = MutableStateFlow<List<CartItem>>(emptyList())
     val cartItems: StateFlow<List<CartItem>> = _cartItems.asStateFlow()
 
+    private val _transactionNote = MutableStateFlow("")
+    val transactionNote: StateFlow<String> = _transactionNote.asStateFlow()
+
+    fun setTransactionNote(note: String) {
+        _transactionNote.value = note
+    }
+
     fun addCustomAmount(amountText: String) {
         val parsed = amountText.toLongOrNull() ?: 0L
         if (parsed > 0L) {
@@ -71,10 +78,16 @@ class CheckoutViewModel @Inject constructor(
 
     fun saveTransaction(totalAmountFormatted: String) {
         viewModelScope.launch {
-            val description = if (_cartItems.value.isEmpty()) {
+            val baseDesc = if (_cartItems.value.isEmpty()) {
                 "Custom amount"
             } else {
                 _cartItems.value.joinToString(" and ") { it.name }
+            }
+            val note = _transactionNote.value
+            val description = if (note.isNotBlank()) {
+                "$baseDesc ($note)"
+            } else {
+                baseDesc
             }
             val currentTime = SimpleDateFormat("h:mm a", Locale.US).format(Date())
             val newTx = Transaction(
@@ -84,10 +97,12 @@ class CheckoutViewModel @Inject constructor(
                 timestamp = System.currentTimeMillis()
             )
             transactionRepository.insertTransaction(newTx)
+            _transactionNote.value = ""
         }
     }
 
     fun clearCart() {
         _cartItems.value = emptyList()
+        _transactionNote.value = ""
     }
 }
