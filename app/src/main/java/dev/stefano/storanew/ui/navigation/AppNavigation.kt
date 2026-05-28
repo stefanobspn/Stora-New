@@ -4,12 +4,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.stefano.storanew.core.util.formatRupiah
+import dev.stefano.storanew.ui.auth.AuthViewModel
 import dev.stefano.storanew.ui.auth.DeviceSettingsScreen
 import dev.stefano.storanew.ui.auth.LoginScreen
 import dev.stefano.storanew.ui.auth.PasswordScreen
@@ -21,6 +24,9 @@ import dev.stefano.storanew.ui.checkout.CheckoutViewModel
 import dev.stefano.storanew.ui.checkout.CreateItemScreen
 import dev.stefano.storanew.ui.checkout.PaymentMethodScreen
 import dev.stefano.storanew.ui.checkout.TransactionSuccessScreen
+import dev.stefano.storanew.ui.more.MoreScreen
+import dev.stefano.storanew.ui.transaction.TransactionScreen
+import dev.stefano.storanew.ui.transaction.TransactionViewModel
 
 @Composable
 fun AppNavigation() {
@@ -28,7 +34,7 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = NavRoutes.CHECKOUT,
+        startDestination = NavRoutes.LOGIN,
         enterTransition = {
             slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(300))
         },
@@ -42,6 +48,48 @@ fun AppNavigation() {
             slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(300))
         }
     ) {
+        composable(NavRoutes.LOGIN) {
+            LoginScreen(
+                onNavigateToSignUp = { navController.navigate(NavRoutes.SIGN_UP) },
+                onNavigateToSignIn = { navController.navigate(NavRoutes.SIGN_IN) }
+            )
+        }
+
+        composable(NavRoutes.SIGN_IN) {
+            SignInScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onContinueClicked = { email -> navController.navigate(NavRoutes.passwordRoute(email)) }
+            )
+        }
+
+        composable(NavRoutes.PASSWORD) { backStackEntry ->
+            val email = backStackEntry.arguments?.getString("email") ?: ""
+            PasswordScreen(
+                emailPassed = email,
+                onNavigateBack = { navController.popBackStack() },
+                onChangeEmailClicked = { navController.popBackStack() },
+                onForgotPasswordClicked = {},
+                onSignInSubmit = { password -> navController.navigate(NavRoutes.DEVICE_SETTINGS) }
+            )
+        }
+
+        composable(NavRoutes.SIGN_UP) {
+            SignUpScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onSignUpSubmit = { email, password -> navController.navigate(NavRoutes.DEVICE_SETTINGS) }
+            )
+        }
+
+        composable(NavRoutes.DEVICE_SETTINGS) {
+            DeviceSettingsScreen(
+                onStartUsingApp = {
+                    navController.navigate(NavRoutes.CHECKOUT) {
+                        popUpTo(NavRoutes.LOGIN) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(NavRoutes.CHECKOUT) { backStackEntry ->
             val checkoutViewModel: CheckoutViewModel = hiltViewModel(backStackEntry)
             CheckoutScreen(
@@ -49,6 +97,16 @@ fun AppNavigation() {
                     navController.navigate(NavRoutes.paymentMethodRoute(amount))
                 },
                 onCreateItemClicked = { navController.navigate(NavRoutes.CREATE_ITEM) },
+                onTransactionsTabClicked = {
+                    navController.navigate(NavRoutes.TRANSACTIONS) {
+                        launchSingleTop = true
+                    }
+                },
+                onMoreTabClicked = {
+                    navController.navigate(NavRoutes.MORE) {
+                        launchSingleTop = true
+                    }
+                },
                 viewModel = checkoutViewModel
             )
         }
@@ -77,11 +135,15 @@ fun AppNavigation() {
             val amountEncoded = backStackEntry.arguments?.getString("amount") ?: ""
             val amountDecoded = remember(amountEncoded) { NavRoutes.decode(amountEncoded) }
 
+            val checkoutEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(NavRoutes.CHECKOUT)
+            }
+            val checkoutViewModel: CheckoutViewModel = hiltViewModel(checkoutEntry)
+
             CashTenderScreen(
                 amountToPay = amountDecoded,
                 onBackClicked = { navController.popBackStack() },
                 onTenderClicked = { tenderedString ->
-                    // Strip non-digit chars to perform clean currency calculations
                     val payCents = amountDecoded.filter { it.isDigit() }.toLongOrNull() ?: 0L
                     val tenderCents = tenderedString.filter { it.isDigit() }.toLongOrNull() ?: 0L
                     
@@ -89,6 +151,8 @@ fun AppNavigation() {
 
                     val changeFormatted = formatRupiah(changeCents)
                     val totalPaidFormatted = formatRupiah(tenderCents)
+
+                    checkoutViewModel.saveTransaction(amountDecoded)
 
                     navController.navigate(
                         NavRoutes.transactionSuccessRoute(changeFormatted, totalPaidFormatted)
@@ -104,7 +168,6 @@ fun AppNavigation() {
             val changeDecoded = remember(changeEncoded) { NavRoutes.decode(changeEncoded) }
             val totalPaidDecoded = remember(totalPaidEncoded) { NavRoutes.decode(totalPaidEncoded) }
 
-            // Obtain shared CheckoutViewModel scoped to the checkout destination to clear cart
             val checkoutEntry = remember(backStackEntry) {
                 navController.getBackStackEntry(NavRoutes.CHECKOUT)
             }
@@ -129,43 +192,60 @@ fun AppNavigation() {
             )
         }
 
-        composable(NavRoutes.LOGIN) {
-            LoginScreen(
-                onNavigateToSignUp = { navController.navigate(NavRoutes.SIGN_UP) },
-                onNavigateToSignIn = { navController.navigate(NavRoutes.SIGN_IN) }
+        composable(NavRoutes.TRANSACTIONS) { backStackEntry ->
+            val transactionViewModel: TransactionViewModel = hiltViewModel(backStackEntry)
+            TransactionScreen(
+                onCheckoutTabClicked = {
+                    navController.navigate(NavRoutes.CHECKOUT) {
+                        popUpTo(NavRoutes.CHECKOUT) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onMoreTabClicked = {
+                    navController.navigate(NavRoutes.MORE) {
+                        launchSingleTop = true
+                    }
+                },
+                viewModel = transactionViewModel
             )
         }
 
-        composable(NavRoutes.SIGN_IN) {
-            SignInScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onContinueClicked = { email -> navController.navigate(NavRoutes.passwordRoute(email)) }
-            )
-        }
+        composable(NavRoutes.MORE) { backStackEntry ->
+            val authViewModel: AuthViewModel = hiltViewModel(backStackEntry)
+            val user by authViewModel.currentUser.collectAsState()
 
-        composable(NavRoutes.PASSWORD) { backStackEntry ->
-            val email = backStackEntry.arguments?.getString("email") ?: ""
-            PasswordScreen(
-                emailPassed = email,
-                onNavigateBack = { navController.popBackStack() },
-                onChangeEmailClicked = { navController.popBackStack() },
-                onForgotPasswordClicked = {},
-                onSignInSubmit = { navController.navigate(NavRoutes.DEVICE_SETTINGS) }
-            )
-        }
+            val displayName = user?.username ?: "Kasir Stora"
+            val email = user?.email ?: "kasir@stora.com"
 
-        composable(NavRoutes.SIGN_UP) {
-            SignUpScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onSignUpSubmit = { _, _ -> navController.navigate(NavRoutes.DEVICE_SETTINGS) }
-            )
-        }
-
-        composable(NavRoutes.DEVICE_SETTINGS) {
-            DeviceSettingsScreen(
-                onStartUsingApp = {
+            MoreScreen(
+                displayName = displayName,
+                email = email,
+                onItemsClicked = {
+                    navController.navigate(NavRoutes.CHECKOUT) {
+                        popUpTo(NavRoutes.CHECKOUT) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onTransactionsClicked = {
+                    navController.navigate(NavRoutes.TRANSACTIONS) {
+                        launchSingleTop = true
+                    }
+                },
+                onSignOutClicked = {
+                    authViewModel.signOut()
                     navController.navigate(NavRoutes.LOGIN) {
-                        popUpTo(NavRoutes.LOGIN) { inclusive = true }
+                        popUpTo(NavRoutes.CHECKOUT) { inclusive = true }
+                    }
+                },
+                onCheckoutTabClicked = {
+                    navController.navigate(NavRoutes.CHECKOUT) {
+                        popUpTo(NavRoutes.CHECKOUT) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onTransactionsTabClicked = {
+                    navController.navigate(NavRoutes.TRANSACTIONS) {
+                        launchSingleTop = true
                     }
                 }
             )
