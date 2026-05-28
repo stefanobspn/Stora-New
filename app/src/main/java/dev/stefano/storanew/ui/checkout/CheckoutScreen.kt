@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,7 +39,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import dev.stefano.storanew.core.util.formatRupiah
 import dev.stefano.storanew.ui.components.StoraBottomBar
+import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
+import dev.stefano.storanew.ui.components.StoraTextField
 import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 private val checkoutTabs = listOf("Keypad", "Library")
@@ -48,6 +51,7 @@ private val checkoutTabs = listOf("Keypad", "Library")
 fun CheckoutScreen(
     onChargeClicked: (String) -> Unit,
     onCreateItemClicked: () -> Unit,
+    onCategoryClicked: () -> Unit,
     onTransactionsTabClicked: () -> Unit,
     onMoreTabClicked: () -> Unit,
     viewModel: CheckoutViewModel = hiltViewModel()
@@ -56,8 +60,12 @@ fun CheckoutScreen(
     var amountText by remember { mutableStateOf("0") }
     var showSaleDrawer by remember { mutableStateOf(false) }
 
+    var showNoteDialog by remember { mutableStateOf(false) }
+    var tempNoteText by remember { mutableStateOf("") }
+
     val libraryItems by viewModel.libraryItems.collectAsState()
     val cartItems by viewModel.cartItems.collectAsState()
+    val transactionNote by viewModel.transactionNote.collectAsState()
 
     val totalQuantity = cartItems.sumOf { it.quantity }
     val totalAmountInCents = cartItems.sumOf { it.priceInCents * it.quantity }
@@ -76,12 +84,9 @@ fun CheckoutScreen(
         }
     }
 
-    // Determine total transaction amount including unsaved typed keypad values
     val currentTypedVal = amountText.toLongOrNull() ?: 0L
     val totalCombinedCents = totalAmountInCents + currentTypedVal
-    val totalAmountFormatted = formatRupiah(totalCombinedCents)
 
-    // Determine the button parameters dynamically
     val showReviewButton = totalQuantity > 1 || (totalQuantity == 1 && amountText != "0")
     val chargeButtonText = when {
         showReviewButton -> "Review Sale (${totalQuantity + if (amountText != "0") 1 else 0})"
@@ -141,6 +146,7 @@ fun CheckoutScreen(
                         amountText = amountText,
                         chargeButtonText = chargeButtonText,
                         isChargeButtonEnabled = isChargeButtonEnabled,
+                        noteText = transactionNote,
                         onKeyClick = { key ->
                             when {
                                 key == "C" -> amountText = "0"
@@ -158,6 +164,10 @@ fun CheckoutScreen(
                             }
                         },
                         onChargeClicked = onButtonSubmit,
+                        onNoteClick = {
+                            tempNoteText = transactionNote
+                            showNoteDialog = true
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 } else {
@@ -167,6 +177,7 @@ fun CheckoutScreen(
                         chargeButtonText = chargeButtonText,
                         isChargeButtonEnabled = isChargeButtonEnabled,
                         onCreateItemClicked = onCreateItemClicked,
+                        onCategoryClicked = onCategoryClicked,
                         onProductClicked = { product ->
                             viewModel.addProductToCart(product)
                         },
@@ -176,6 +187,62 @@ fun CheckoutScreen(
                 }
             }
         }
+    }
+
+    if (showNoteDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showNoteDialog = false },
+            title = {
+                Text(
+                    text = "Add Transaction Note",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        text = "This note will be saved in your transaction history details.",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                    StoraTextField(
+                        value = tempNoteText,
+                        onValueChange = { tempNoteText = it },
+                        placeholderText = "Enter custom note here...",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                StoraButton(
+                    onClick = {
+                        viewModel.setTransactionNote(tempNoteText)
+                        showNoteDialog = false
+                    },
+                    modifier = Modifier.width(100.dp),
+                    height = 40.dp
+                ) {
+                    Text(text = "Save", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = { showNoteDialog = false }
+                ) {
+                    Text(
+                        text = "Cancel",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                    )
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
+        )
     }
 
     if (showSaleDrawer) {
@@ -251,6 +318,7 @@ fun CheckoutScreenKeypadPreview() {
         CheckoutScreen(
             onChargeClicked = {},
             onCreateItemClicked = {},
+            onCategoryClicked = {},
             onTransactionsTabClicked = {},
             onMoreTabClicked = {}
         )
