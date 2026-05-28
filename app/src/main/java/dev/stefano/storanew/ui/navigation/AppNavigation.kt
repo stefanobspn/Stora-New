@@ -22,6 +22,7 @@ import dev.stefano.storanew.ui.checkout.CashTenderScreen
 import dev.stefano.storanew.ui.checkout.CheckoutScreen
 import dev.stefano.storanew.ui.checkout.CheckoutViewModel
 import dev.stefano.storanew.ui.checkout.CreateItemScreen
+import dev.stefano.storanew.ui.checkout.ItemManagementScreen
 import dev.stefano.storanew.ui.checkout.PaymentMethodScreen
 import dev.stefano.storanew.ui.checkout.TransactionSuccessScreen
 import dev.stefano.storanew.ui.more.MoreScreen
@@ -101,7 +102,8 @@ fun AppNavigation() {
                 onChargeClicked = { amount ->
                     navController.navigate(NavRoutes.paymentMethodRoute(amount))
                 },
-                onCreateItemClicked = { navController.navigate(NavRoutes.CREATE_ITEM) },
+                onCreateItemClicked = { navController.navigate(NavRoutes.createItemRoute()) },
+                onCategoryClicked = { navController.navigate(NavRoutes.ITEM_MANAGEMENT) },
                 onTransactionsTabClicked = {
                     navController.navigate(NavRoutes.TRANSACTIONS) {
                         launchSingleTop = true
@@ -116,10 +118,29 @@ fun AppNavigation() {
             )
         }
 
-        composable(NavRoutes.CREATE_ITEM) {
+        composable(
+            route = NavRoutes.CREATE_ITEM,
+            arguments = listOf(
+                androidx.navigation.navArgument("itemId") {
+                    type = androidx.navigation.NavType.LongType
+                    defaultValue = 0L
+                }
+            )
+        ) { backStackEntry ->
+            val itemId = backStackEntry.arguments?.getLong("itemId") ?: 0L
             CreateItemScreen(
+                itemId = itemId,
                 onBackClicked = { navController.popBackStack() },
                 onSaveClicked = { navController.popBackStack() }
+            )
+        }
+
+        composable(NavRoutes.ITEM_MANAGEMENT) {
+            ItemManagementScreen(
+                onBackClicked = { navController.popBackStack() },
+                onEditItemClicked = { itemId ->
+                    navController.navigate(NavRoutes.createItemRoute(itemId))
+                }
             )
         }
 
