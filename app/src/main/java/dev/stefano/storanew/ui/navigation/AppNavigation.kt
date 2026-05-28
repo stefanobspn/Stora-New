@@ -26,8 +26,12 @@ import dev.stefano.storanew.ui.checkout.PaymentMethodScreen
 import dev.stefano.storanew.ui.checkout.TransactionSuccessScreen
 import dev.stefano.storanew.ui.more.MoreScreen
 import dev.stefano.storanew.ui.printer.PrinterScreen
+import dev.stefano.storanew.ui.transaction.TransactionDetailScreen
 import dev.stefano.storanew.ui.transaction.TransactionScreen
 import dev.stefano.storanew.ui.transaction.TransactionViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun AppNavigation() {
@@ -209,7 +213,37 @@ fun AppNavigation() {
                         launchSingleTop = true
                     }
                 },
+                onTransactionClicked = { transaction ->
+                    val formattedDate = SimpleDateFormat("M/d/yy h:mm a", Locale.US).format(Date(transaction.timestamp))
+                    navController.navigate(
+                        NavRoutes.transactionDetailRoute(
+                            amount = transaction.amountFormatted,
+                            date = formattedDate,
+                            receipt = "#tx-${transaction.id}"
+                        )
+                    )
+                },
                 viewModel = transactionViewModel
+            )
+        }
+
+        composable(NavRoutes.TRANSACTION_DETAIL) { backStackEntry ->
+            val amountEncoded = backStackEntry.arguments?.getString("amount") ?: ""
+            val dateEncoded = backStackEntry.arguments?.getString("date") ?: ""
+            val receiptEncoded = backStackEntry.arguments?.getString("receipt") ?: ""
+
+            val amountDecoded = remember(amountEncoded) { NavRoutes.decode(amountEncoded) }
+            val dateDecoded = remember(dateEncoded) { NavRoutes.decode(dateEncoded) }
+            val receiptDecoded = remember(receiptEncoded) { NavRoutes.decode(receiptEncoded) }
+
+            TransactionDetailScreen(
+                totalAmount = amountDecoded,
+                transactionDate = dateDecoded,
+                receiptNumber = receiptDecoded,
+                onBackClicked = { navController.popBackStack() },
+                onPrintReceiptClicked = {
+                    navController.navigate(NavRoutes.PRINTER)
+                }
             )
         }
 

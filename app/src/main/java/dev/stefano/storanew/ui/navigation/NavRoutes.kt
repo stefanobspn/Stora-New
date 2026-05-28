@@ -18,6 +18,7 @@ object NavRoutes {
     const val TRANSACTIONS = "transactions"
     const val MORE = "more"
     const val PRINTER = "printer"
+    const val TRANSACTION_DETAIL = "transaction_detail/{amount}/{date}/{receipt}"
 
     fun passwordRoute(email: String) = "password/$email"
 
@@ -35,6 +36,13 @@ object NavRoutes {
         val encodedChange = URLEncoder.encode(change, StandardCharsets.UTF_8.toString())
         val encodedTotalPaid = URLEncoder.encode(totalPaid, StandardCharsets.UTF_8.toString())
         return "transaction_success/$encodedChange/$encodedTotalPaid"
+    }
+
+    fun transactionDetailRoute(amount: String, date: String, receipt: String): String {
+        val encodedAmount = URLEncoder.encode(amount, StandardCharsets.UTF_8.toString())
+        val encodedDate = URLEncoder.encode(date, StandardCharsets.UTF_8.toString())
+        val encodedReceipt = URLEncoder.encode(receipt, StandardCharsets.UTF_8.toString())
+        return "transaction_detail/$encodedAmount/$encodedDate/$encodedReceipt"
     }
 
     fun decode(value: String): String {

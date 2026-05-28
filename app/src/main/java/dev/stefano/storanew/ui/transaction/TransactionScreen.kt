@@ -53,6 +53,7 @@ import java.util.Locale
 fun TransactionScreen(
     onCheckoutTabClicked: () -> Unit,
     onMoreTabClicked: () -> Unit,
+    onTransactionClicked: (Transaction) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransactionViewModel = hiltViewModel()
 ) {
@@ -177,7 +178,8 @@ fun TransactionScreen(
                                 amount = transaction.amountFormatted,
                                 description = transaction.description,
                                 time = transaction.timeFormatted,
-                                isSelected = false
+                                isSelected = false,
+                                onClick = { onTransactionClicked(transaction) }
                             )
                         }
 
@@ -194,7 +196,8 @@ private fun TransactionHistoryRow(
     amount: String,
     description: String,
     time: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -205,7 +208,7 @@ private fun TransactionHistoryRow(
                 else Color.Transparent,
                 shape = RoundedCornerShape(12.dp)
             )
-            .clickable { }
+            .clickable { onClick() }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -265,7 +268,8 @@ fun TransactionScreenPreview() {
     StoraNewTheme(darkTheme = false) {
         TransactionScreen(
             onCheckoutTabClicked = {},
-            onMoreTabClicked = {}
+            onMoreTabClicked = {},
+            onTransactionClicked = {}
         )
     }
 }
