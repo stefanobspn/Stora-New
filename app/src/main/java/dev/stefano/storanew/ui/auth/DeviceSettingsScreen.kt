@@ -1,5 +1,11 @@
 package dev.stefano.storanew.ui.auth
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,16 +19,19 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraScreenWrapper
 import dev.stefano.storanew.ui.theme.StoraNewTheme
@@ -31,8 +40,32 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 fun DeviceSettingsScreen(
     onStartUsingApp: () -> Unit
 ) {
-    var nearbyDevicesEnabled by remember { mutableStateOf(false) }
-    val isAllPermissionsGranted = nearbyDevicesEnabled
+    val context = LocalContext.current
+
+    val targetPermission = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Manifest.permission.BLUETOOTH_CONNECT
+        } else {
+            Manifest.permission.ACCESS_FINE_LOCATION
+        }
+    }
+
+    var isPermissionGranted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, targetPermission) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        isPermissionGranted = granted
+    }
+
+    // Refresh state if user grants permission
+    LaunchedEffect(Unit) {
+        isPermissionGranted = ContextCompat.checkSelfPermission(context, targetPermission) == PackageManager.PERMISSION_GRANTED
+    }
 
     StoraScreenWrapper {
         Text(
@@ -47,15 +80,19 @@ fun DeviceSettingsScreen(
         PermissionSettingItem(
             title = "Enable nearby devices",
             description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
-            checked = nearbyDevicesEnabled,
-            onCheckedChange = { nearbyDevicesEnabled = it }
+            checked = isPermissionGranted,
+            onCheckedChange = {
+                if (!isPermissionGranted) {
+                    permissionLauncher.launch(targetPermission)
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(40.dp))
 
         StoraButton(
             onClick = onStartUsingApp,
-            enabled = isAllPermissionsGranted,
+            enabled = isPermissionGranted,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -77,6 +114,7 @@ fun PermissionSettingItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
             .padding(vertical = 16.dp)
     ) {
         Row(
@@ -127,16 +165,6 @@ fun PermissionSettingItem(
 @Composable
 fun DeviceSettingsScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        DeviceSettingsScreen(
-            onStartUsingApp = {}
-        )
-    }
-}
-
-@Preview(name = "Dark ")
-@Composable
-fun DeviceSettingsScreenDarkPreview() {
-    StoraNewTheme(darkTheme = true) {
         DeviceSettingsScreen(
             onStartUsingApp = {}
         )

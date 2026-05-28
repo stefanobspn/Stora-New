@@ -15,6 +15,8 @@ object NavRoutes {
     const val PAYMENT_METHOD = "payment_method/{amount}"
     const val CASH_TENDER = "cash_tender/{amount}"
     const val TRANSACTION_SUCCESS = "transaction_success/{change}/{totalPaid}"
+    const val TRANSACTIONS = "transactions"
+    const val MORE = "more"
 
     fun passwordRoute(email: String) = "password/$email"
 

@@ -26,10 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,18 +42,25 @@ import dev.stefano.storanew.ui.theme.StoraNewTheme
 
 @Composable
 fun MoreScreen(
+    displayName: String,
+    email: String,
     onItemsClicked: () -> Unit,
     onTransactionsClicked: () -> Unit,
     onSignOutClicked: () -> Unit,
+    onCheckoutTabClicked: () -> Unit,
+    onTransactionsTabClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var currentNavigationIndex by remember { mutableIntStateOf(2) }
-
     Scaffold(
         bottomBar = {
             StoraBottomBar(
-                selectedIndex = currentNavigationIndex,
-                onTabSelected = { currentNavigationIndex = it }
+                selectedIndex = 2,
+                onTabSelected = { index ->
+                    when (index) {
+                        0 -> onCheckoutTabClicked()
+                        1 -> onTransactionsTabClicked()
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -72,8 +75,8 @@ fun MoreScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 ProfileHeader(
-                    displayName = "Stefano",
-                    email = "stefano.bspn@gmail.com"
+                    displayName = displayName,
+                    email = email
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -196,9 +199,13 @@ fun MoreScreenPreview() {
     StoraNewTheme(darkTheme = false) {
         Surface(color = MaterialTheme.colorScheme.surface) {
             MoreScreen(
+                displayName = "Stefano",
+                email = "stefano.bspn@gmail.com",
                 onItemsClicked = {},
                 onTransactionsClicked = {},
-                onSignOutClicked = {}
+                onSignOutClicked = {},
+                onCheckoutTabClicked = {},
+                onTransactionsTabClicked = {}
             )
         }
     }
