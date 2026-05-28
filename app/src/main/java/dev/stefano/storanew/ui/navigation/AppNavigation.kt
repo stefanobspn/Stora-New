@@ -25,6 +25,7 @@ import dev.stefano.storanew.ui.checkout.CreateItemScreen
 import dev.stefano.storanew.ui.checkout.PaymentMethodScreen
 import dev.stefano.storanew.ui.checkout.TransactionSuccessScreen
 import dev.stefano.storanew.ui.more.MoreScreen
+import dev.stefano.storanew.ui.printer.PrinterScreen
 import dev.stefano.storanew.ui.transaction.TransactionScreen
 import dev.stefano.storanew.ui.transaction.TransactionViewModel
 
@@ -182,7 +183,9 @@ fun AppNavigation() {
                         popUpTo(NavRoutes.CHECKOUT) { inclusive = true }
                     }
                 },
-                onPrintReceiptClicked = {},
+                onPrintReceiptClicked = {
+                    navController.navigate(NavRoutes.PRINTER)
+                },
                 onNoReceiptClicked = {
                     checkoutViewModel.clearCart()
                     navController.navigate(NavRoutes.CHECKOUT) {
@@ -248,7 +251,15 @@ fun AppNavigation() {
                         launchSingleTop = true
                     }
                 },
-                onPrinterTabClicked = {}
+                onPrinterTabClicked = {
+                    navController.navigate(NavRoutes.PRINTER)
+                }
+            )
+        }
+
+        composable(NavRoutes.PRINTER) {
+            PrinterScreen(
+                onBackClicked = { navController.popBackStack() }
             )
         }
     }

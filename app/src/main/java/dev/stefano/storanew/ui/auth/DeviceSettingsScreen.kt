@@ -41,30 +41,50 @@ fun DeviceSettingsScreen(
     onStartUsingApp: () -> Unit
 ) {
     val context = LocalContext.current
+    val isApi31Plus = remember { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
-    val targetPermission = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Manifest.permission.BLUETOOTH_CONNECT
-        } else {
-            Manifest.permission.ACCESS_FINE_LOCATION
-        }
+    val connectPermission = remember {
+        if (isApi31Plus) Manifest.permission.BLUETOOTH_CONNECT else Manifest.permission.ACCESS_FINE_LOCATION
     }
 
-    var isPermissionGranted by remember {
+    val scanPermission = remember {
+        if (isApi31Plus) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.ACCESS_FINE_LOCATION
+    }
+
+    var isConnectGranted by remember {
         mutableStateOf(
-            ContextCompat.checkSelfPermission(context, targetPermission) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(context, connectPermission) == PackageManager.PERMISSION_GRANTED
         )
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        isPermissionGranted = granted
+    var isScanGranted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, scanPermission) == PackageManager.PERMISSION_GRANTED
+        )
     }
 
-    // Refresh state if user grants permission
+    val connectLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        isConnectGranted = granted
+        if (!isApi31Plus) {
+            isScanGranted = granted
+        }
+    }
+
+    val scanLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        isScanGranted = granted
+        if (!isApi31Plus) {
+            isConnectGranted = granted
+        }
+    }
+
+    // Dynamic state refresher
     LaunchedEffect(Unit) {
-        isPermissionGranted = ContextCompat.checkSelfPermission(context, targetPermission) == PackageManager.PERMISSION_GRANTED
+        isConnectGranted = ContextCompat.checkSelfPermission(context, connectPermission) == PackageManager.PERMISSION_GRANTED
+        isScanGranted = ContextCompat.checkSelfPermission(context, scanPermission) == PackageManager.PERMISSION_GRANTED
     }
 
     StoraScreenWrapper {
@@ -80,10 +100,21 @@ fun DeviceSettingsScreen(
         PermissionSettingItem(
             title = "Enable nearby devices",
             description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
-            checked = isPermissionGranted,
+            checked = isConnectGranted,
             onCheckedChange = {
-                if (!isPermissionGranted) {
-                    permissionLauncher.launch(targetPermission)
+                if (!isConnectGranted) {
+                    connectLauncher.launch(connectPermission)
+                }
+            }
+        )
+
+        PermissionSettingItem(
+            title = "Scan nearby printers",
+            description = "Stora uses Bluetooth scanning to discover available nearby receipt printers.",
+            checked = isScanGranted,
+            onCheckedChange = {
+                if (!isScanGranted) {
+                    scanLauncher.launch(scanPermission)
                 }
             }
         )
@@ -92,7 +123,7 @@ fun DeviceSettingsScreen(
 
         StoraButton(
             onClick = onStartUsingApp,
-            enabled = isPermissionGranted,
+            enabled = isConnectGranted && isScanGranted,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(

@@ -17,6 +17,7 @@ object NavRoutes {
     const val TRANSACTION_SUCCESS = "transaction_success/{change}/{totalPaid}"
     const val TRANSACTIONS = "transactions"
     const val MORE = "more"
+    const val PRINTER = "printer"
 
     fun passwordRoute(email: String) = "password/$email"
 

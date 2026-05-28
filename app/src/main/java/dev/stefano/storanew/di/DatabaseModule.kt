@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import dev.stefano.storanew.core.printer.BluetoothPrinterManager
 import dev.stefano.storanew.data.local.AppDatabase
 import dev.stefano.storanew.data.local.dao.ItemDao
 import dev.stefano.storanew.data.local.dao.TransactionDao
@@ -67,5 +68,11 @@ object DatabaseModule {
     @Singleton
     fun provideUserRepository(userDao: UserDao): UserRepository {
         return UserRepositoryImpl(userDao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBluetoothPrinterManager(@ApplicationContext context: Context): BluetoothPrinterManager {
+        return BluetoothPrinterManager(context)
     }
 }
