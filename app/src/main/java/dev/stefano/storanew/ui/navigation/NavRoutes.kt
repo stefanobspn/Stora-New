@@ -1,5 +1,9 @@
 package dev.stefano.storanew.ui.navigation
 
+import java.net.URLEncoder
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
+
 object NavRoutes {
     const val CHECKOUT = "checkout"
     const val CREATE_ITEM = "create_item"
@@ -8,6 +12,29 @@ object NavRoutes {
     const val SIGN_UP = "signup"
     const val PASSWORD = "password/{email}"
     const val DEVICE_SETTINGS = "device_settings"
+    const val PAYMENT_METHOD = "payment_method/{amount}"
+    const val CASH_TENDER = "cash_tender/{amount}"
+    const val TRANSACTION_SUCCESS = "transaction_success/{change}/{totalPaid}"
 
     fun passwordRoute(email: String) = "password/$email"
+
+    fun paymentMethodRoute(amount: String): String {
+        val encoded = URLEncoder.encode(amount, StandardCharsets.UTF_8.toString())
+        return "payment_method/$encoded"
+    }
+
+    fun cashTenderRoute(amount: String): String {
+        val encoded = URLEncoder.encode(amount, StandardCharsets.UTF_8.toString())
+        return "cash_tender/$encoded"
+    }
+
+    fun transactionSuccessRoute(change: String, totalPaid: String): String {
+        val encodedChange = URLEncoder.encode(change, StandardCharsets.UTF_8.toString())
+        val encodedTotalPaid = URLEncoder.encode(totalPaid, StandardCharsets.UTF_8.toString())
+        return "transaction_success/$encodedChange/$encodedTotalPaid"
+    }
+
+    fun decode(value: String): String {
+        return URLDecoder.decode(value, StandardCharsets.UTF_8.toString())
+    }
 }
