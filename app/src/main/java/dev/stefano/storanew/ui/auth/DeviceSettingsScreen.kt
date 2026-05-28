@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -88,49 +91,55 @@ fun DeviceSettingsScreen(
     }
 
     StoraScreenWrapper {
-        Text(
-            text = "Device Settings",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        PermissionSettingItem(
-            title = "Enable nearby devices",
-            description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
-            checked = isConnectGranted,
-            onCheckedChange = {
-                if (!isConnectGranted) {
-                    connectLauncher.launch(connectPermission)
-                }
-            }
-        )
-
-        PermissionSettingItem(
-            title = "Scan nearby printers",
-            description = "Stora uses Bluetooth scanning to discover available nearby receipt printers.",
-            checked = isScanGranted,
-            onCheckedChange = {
-                if (!isScanGranted) {
-                    scanLauncher.launch(scanPermission)
-                }
-            }
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        StoraButton(
-            onClick = onStartUsingApp,
-            enabled = isConnectGranted && isScanGranted,
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = "Start using Stora",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                text = "Device Settings",
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            PermissionSettingItem(
+                title = "Enable nearby devices",
+                description = "Stora uses Bluetooth to connect and communicate with compatible accessories.",
+                checked = isConnectGranted,
+                onCheckedChange = {
+                    if (!isConnectGranted) {
+                        connectLauncher.launch(connectPermission)
+                    }
+                }
+            )
+
+            PermissionSettingItem(
+                title = "Scan nearby printers",
+                description = "Stora uses Bluetooth scanning to discover available nearby receipt printers.",
+                checked = isScanGranted,
+                onCheckedChange = {
+                    if (!isScanGranted) {
+                        scanLauncher.launch(scanPermission)
+                    }
+                }
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            StoraButton(
+                onClick = onStartUsingApp,
+                enabled = isConnectGranted && isScanGranted,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Start using Stora",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
