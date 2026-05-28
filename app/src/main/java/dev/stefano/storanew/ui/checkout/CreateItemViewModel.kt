@@ -19,7 +19,14 @@ class CreateItemViewModel @Inject constructor(
     private val _saveSuccessEvent = MutableSharedFlow<Unit>()
     val saveSuccessEvent: SharedFlow<Unit> = _saveSuccessEvent.asSharedFlow()
 
+    fun getItem(id: Long, onResult: (Item?) -> Unit) {
+        viewModelScope.launch {
+            onResult(itemRepository.getItemById(id))
+        }
+    }
+
     fun saveItem(
+        id: Long = 0L,
         name: String,
         description: String,
         priceText: String,
@@ -30,6 +37,7 @@ class CreateItemViewModel @Inject constructor(
             val price = priceText.toLongOrNull() ?: 0L
             val stock = stockText.toIntOrNull() ?: 0
             val newItem = Item(
+                id = id,
                 name = name,
                 description = description,
                 price = price,
