@@ -12,6 +12,12 @@ interface ItemDao {
     @Query("SELECT * FROM items ORDER BY id DESC")
     fun getAllItems(): Flow<List<ItemEntity>>
 
+    @Query("SELECT * FROM items WHERE id = :id LIMIT 1")
+    suspend fun getItemById(id: Long): ItemEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertItem(item: ItemEntity)
+
+    @androidx.room.Delete
+    suspend fun deleteItem(item: ItemEntity)
 }
