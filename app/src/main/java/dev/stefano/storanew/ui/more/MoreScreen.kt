@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -49,6 +50,7 @@ fun MoreScreen(
     onSignOutClicked: () -> Unit,
     onCheckoutTabClicked: () -> Unit,
     onTransactionsTabClicked: () -> Unit,
+    onPrinterTabClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -84,6 +86,7 @@ fun MoreScreen(
 
                 MoreMenuItemRow(title = "Items", icon = Icons.AutoMirrored.Filled.ListAlt, onClick = onItemsClicked)
                 MoreMenuItemRow(title = "Transactions", icon = Icons.AutoMirrored.Filled.ReceiptLong, onClick = onTransactionsClicked)
+                MoreMenuItemRow(title = "Printer", icon = Icons.Default.Print, onClick = onPrinterTabClicked)
 
                 Spacer(modifier = Modifier.height(48.dp))
 
@@ -191,6 +194,8 @@ private fun MoreMenuItemRow(
         )
     }
     StoraDivider()
+
+
 }
 
 @Preview(name = "Light Mode", showBackground = true)
@@ -205,7 +210,8 @@ fun MoreScreenPreview() {
                 onTransactionsClicked = {},
                 onSignOutClicked = {},
                 onCheckoutTabClicked = {},
-                onTransactionsTabClicked = {}
+                onTransactionsTabClicked = {},
+                onPrinterTabClicked = {}
             )
         }
     }

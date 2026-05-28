@@ -247,7 +247,8 @@ fun AppNavigation() {
                     navController.navigate(NavRoutes.TRANSACTIONS) {
                         launchSingleTop = true
                     }
-                }
+                },
+                onPrinterTabClicked = {}
             )
         }
     }
