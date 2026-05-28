@@ -20,7 +20,15 @@ class ItemRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getItemById(id: Long): Item? {
+        return itemDao.getItemById(id)?.toDomain()
+    }
+
     override suspend fun insertItem(item: Item) {
         itemDao.insertItem(ItemEntity.fromDomain(item))
+    }
+
+    override suspend fun deleteItem(item: Item) {
+        itemDao.deleteItem(ItemEntity.fromDomain(item))
     }
 }
