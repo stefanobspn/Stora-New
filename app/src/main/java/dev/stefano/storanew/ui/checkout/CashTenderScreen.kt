@@ -32,7 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.stefano.storanew.core.util.ThousandSeparatorTransformation
-import dev.stefano.storanew.core.util.formatRupiahWhole
+import dev.stefano.storanew.core.util.formatRupiah
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraTextField
 import dev.stefano.storanew.ui.theme.StoraNewTheme
@@ -46,6 +46,17 @@ fun CashTenderScreen(
     modifier: Modifier = Modifier
 ) {
     var cashInputByCashier by remember { mutableStateOf("") }
+
+    val payCents = remember(amountToPay) {
+        amountToPay.filter { it.isDigit() }.toLongOrNull() ?: 0L
+    }
+
+    val enteredCents = remember(cashInputByCashier) {
+        if (cashInputByCashier.isEmpty()) payCents
+        else (cashInputByCashier.toLongOrNull() ?: 0L) * 100L
+    }
+
+    val isAmountInsufficient = enteredCents < payCents
 
     Scaffold(
         topBar = {
@@ -108,6 +119,18 @@ fun CashTenderScreen(
                 )
             }
 
+            if (isAmountInsufficient) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Insufficient cash amount",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start
+                )
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             StoraButton(
@@ -115,10 +138,11 @@ fun CashTenderScreen(
                     val tendered = if (cashInputByCashier.isEmpty()) {
                         amountToPay
                     } else {
-                        formatRupiahWhole(cashInputByCashier.toLongOrNull() ?: 0L)
+                        formatRupiah((cashInputByCashier.toLongOrNull() ?: 0L) * 100L)
                     }
                     onTenderClicked(tendered)
                 },
+                enabled = !isAmountInsufficient,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -137,7 +161,7 @@ fun CashTenderScreen(
 fun CashTenderScreenPreview() {
     StoraNewTheme(darkTheme = false) {
         CashTenderScreen(
-            amountToPay = "Rp8.080",
+            amountToPay = "Rp8.080,00",
             onBackClicked = {},
             onTenderClicked = {}
         )

@@ -48,11 +48,12 @@ private val checkoutTabs = listOf("Keypad", "Library")
 fun CheckoutScreen(
     onChargeClicked: (String) -> Unit,
     onCreateItemClicked: () -> Unit,
+    onTransactionsTabClicked: () -> Unit,
+    onMoreTabClicked: () -> Unit,
     viewModel: CheckoutViewModel = hiltViewModel()
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var amountText by remember { mutableStateOf("0") }
-    var currentNavigationIndex by remember { mutableIntStateOf(0) }
     var showSaleDrawer by remember { mutableStateOf(false) }
 
     val libraryItems by viewModel.libraryItems.collectAsState()
@@ -99,7 +100,6 @@ fun CheckoutScreen(
             }
             showSaleDrawer = true
         } else {
-            // Direct charge
             val finalAmount = if (totalQuantity == 1) {
                 formatRupiah(totalAmountInCents)
             } else {
@@ -112,8 +112,13 @@ fun CheckoutScreen(
     Scaffold(
         bottomBar = {
             StoraBottomBar(
-                selectedIndex = currentNavigationIndex,
-                onTabSelected = { currentNavigationIndex = it }
+                selectedIndex = 0,
+                onTabSelected = { index ->
+                    when (index) {
+                        1 -> onTransactionsTabClicked()
+                        2 -> onMoreTabClicked()
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -245,7 +250,9 @@ fun CheckoutScreenKeypadPreview() {
     StoraNewTheme(darkTheme = false) {
         CheckoutScreen(
             onChargeClicked = {},
-            onCreateItemClicked = {}
+            onCreateItemClicked = {},
+            onTransactionsTabClicked = {},
+            onMoreTabClicked = {}
         )
     }
 }

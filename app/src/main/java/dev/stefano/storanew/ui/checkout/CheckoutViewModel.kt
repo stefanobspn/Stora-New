@@ -8,14 +8,21 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dev.stefano.storanew.domain.model.CartItem
 import dev.stefano.storanew.domain.model.Item
+import dev.stefano.storanew.domain.model.Transaction
 import dev.stefano.storanew.domain.repository.ItemRepository
+import dev.stefano.storanew.domain.repository.TransactionRepository
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @HiltViewModel
 class CheckoutViewModel @Inject constructor(
-    private val itemRepository: ItemRepository
+    private val itemRepository: ItemRepository,
+    private val transactionRepository: TransactionRepository
 ) : ViewModel() {
 
     val libraryItems: StateFlow<List<Item>> = itemRepository.getAllItems()
@@ -59,6 +66,24 @@ class CheckoutViewModel @Inject constructor(
                 priceInCents = priceInCents,
                 quantity = 1
             )
+        }
+    }
+
+    fun saveTransaction(totalAmountFormatted: String) {
+        viewModelScope.launch {
+            val description = if (_cartItems.value.isEmpty()) {
+                "Custom amount"
+            } else {
+                _cartItems.value.joinToString(" and ") { it.name }
+            }
+            val currentTime = SimpleDateFormat("h:mm a", Locale.US).format(Date())
+            val newTx = Transaction(
+                amountFormatted = totalAmountFormatted,
+                description = description,
+                timeFormatted = currentTime,
+                timestamp = System.currentTimeMillis()
+            )
+            transactionRepository.insertTransaction(newTx)
         }
     }
 
