@@ -44,6 +44,7 @@ fun CreateItemScreen(
     onBackClicked: () -> Unit,
     onSaveClicked: () -> Unit,
     modifier: Modifier = Modifier,
+    itemId: Long = 0L,
     viewModel: CreateItemViewModel = hiltViewModel()
 ) {
     var name by remember { mutableStateOf("") }
@@ -58,12 +59,26 @@ fun CreateItemScreen(
         }
     }
 
+    LaunchedEffect(itemId) {
+        if (itemId > 0L) {
+            viewModel.getItem(itemId) { item ->
+                if (item != null) {
+                    name = item.name
+                    description = item.description
+                    price = item.price.toString()
+                    unit = item.unit
+                    stock = item.stock.toString()
+                }
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Create Item",
+                        text = if (itemId > 0L) "Edit Item" else "Create Item",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -157,6 +172,7 @@ fun CreateItemScreen(
             StoraButton(
                 onClick = {
                     viewModel.saveItem(
+                        id = itemId,
                         name = name,
                         description = description,
                         priceText = price,
@@ -167,7 +183,7 @@ fun CreateItemScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Save Item",
+                    text = if (itemId > 0L) "Save Changes" else "Save Item",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -183,14 +199,6 @@ fun CreateItemScreen(
 @Composable
 fun CreateItemScreenPreview() {
     StoraNewTheme(darkTheme = false) {
-        CreateItemScreen(onBackClicked = {}, onSaveClicked = {})
-    }
-}
-
-@Preview(name = "Dark Mode", showBackground = true)
-@Composable
-fun CreateItemScreenDarkPreview() {
-    StoraNewTheme(darkTheme = true) {
         CreateItemScreen(onBackClicked = {}, onSaveClicked = {})
     }
 }
