@@ -15,6 +15,7 @@ import dev.stefano.storanew.domain.model.Item
 import dev.stefano.storanew.domain.model.Transaction
 import dev.stefano.storanew.domain.repository.ItemRepository
 import dev.stefano.storanew.domain.repository.TransactionRepository
+import dev.stefano.storanew.core.util.formatRupiah
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -78,17 +79,24 @@ class CheckoutViewModel @Inject constructor(
 
     fun saveTransaction(totalAmountFormatted: String) {
         viewModelScope.launch {
-            val baseDesc = if (_cartItems.value.isEmpty()) {
-                "Custom amount"
+            val sb = StringBuilder()
+            if (_cartItems.value.isEmpty()) {
+                sb.append("1x Custom amount @ $totalAmountFormatted = $totalAmountFormatted")
             } else {
-                _cartItems.value.joinToString(" and ") { it.name }
+                _cartItems.value.forEachIndexed { index, item ->
+                    val unitPrice = formatRupiah(item.priceInCents)
+                    val lineTotal = formatRupiah(item.priceInCents * item.quantity)
+                    sb.append("${item.quantity}x ${item.name} @ $unitPrice = $lineTotal")
+                    if (index < _cartItems.value.size - 1) {
+                        sb.append("\n")
+                    }
+                }
             }
             val note = _transactionNote.value
-            val description = if (note.isNotBlank()) {
-                "$baseDesc ($note)"
-            } else {
-                baseDesc
+            if (note.isNotBlank()) {
+                sb.append("\nNote: $note")
             }
+            val description = sb.toString()
             val currentTime = SimpleDateFormat("h:mm a", Locale.US).format(Date())
             val newTx = Transaction(
                 amountFormatted = totalAmountFormatted,
