@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -18,12 +20,17 @@ import javax.inject.Inject
 import dev.stefano.storanew.core.printer.BluetoothPrinterManager
 import dev.stefano.storanew.domain.model.Transaction
 import dev.stefano.storanew.domain.repository.TransactionRepository
+import dev.stefano.storanew.domain.session.UserSessionManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @SuppressLint("MissingPermission")
 @HiltViewModel
 class PrinterViewModel @Inject constructor(
     private val printerManager: BluetoothPrinterManager,
-    private val transactionRepository: TransactionRepository
+    private val transactionRepository: TransactionRepository,
+    private val sessionManager: UserSessionManager
 ) : ViewModel() {
 
     private val _pairedDevices = MutableStateFlow<List<BluetoothDevice>>(emptyList())
@@ -119,11 +126,12 @@ class PrinterViewModel @Inject constructor(
         }
     }
 
-    fun printLatestReceipt(customContent: String? = null, onSuccess: () -> Unit) {
+    fun printLatestReceipt(onSuccess: () -> Unit) {
         viewModelScope.launch {
             _isPrinting.value = true
             _errorMessage.value = null
-            val contentToPrint = customContent ?: generateReceiptText()
+            val tx = latestTransaction.filterNotNull().first()
+            val contentToPrint = generateReceiptText(tx)
             val success = printerManager.printReceipt(contentToPrint)
             _isPrinting.value = false
             if (success) {
@@ -134,28 +142,69 @@ class PrinterViewModel @Inject constructor(
         }
     }
 
-    fun generateReceiptText(): String {
-        val tx = latestTransaction.value
+    fun generateReceiptText(tx: Transaction?): String {
         val amount = tx?.amountFormatted ?: "Rp0,00"
-        val desc = tx?.description ?: "Custom amount"
-        val time = tx?.timeFormatted ?: "17:10 PM"
+        val desc = tx?.description ?: "Custom sale"
 
-        return """
-================================
-         STEFANO STORE          
-================================
-Time: $time
-Cashier: Stefano
---------------------------------
-$desc
---------------------------------
-TOTAL            $amount
-CASH             $amount
-CHANGE           Rp0,00
-================================
-       THANK YOU FOR SHOPPING   
-================================
-""".trimIndent()
+        val txTime = tx?.let {
+            val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
+            sdf.format(Date(it.timestamp))
+        } ?: run {
+            val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
+            sdf.format(Date())
+        }
+
+        val user = sessionManager.currentUser.value
+        val storeName = user?.let { "${it.username.uppercase()} STORE" } ?: "STORA STORE"
+        val cashierName = user?.username?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() } ?: "Cashier"
+
+        fun centerText(text: String, width: Int = 32): String {
+            if (text.length >= width) return text
+            val padding = (width - text.length) / 2
+            return " ".repeat(padding) + text
+        }
+
+        fun formatLine(left: String, right: String, totalWidth: Int = 32): String {
+            val spacesNeeded = totalWidth - left.length - right.length
+            return if (spacesNeeded > 0) {
+                left + " ".repeat(spacesNeeded) + right
+            } else {
+                left + "\n" + " ".repeat(totalWidth - right.length) + right
+            }
+        }
+
+        val sb = StringBuilder()
+        sb.appendLine("================================")
+        sb.appendLine(centerText(storeName))
+        sb.appendLine("================================")
+        sb.appendLine("Date/Time: $txTime")
+        sb.appendLine("Cashier:   $cashierName")
+        sb.appendLine("--------------------------------")
+
+        desc.split("\n").forEach { line ->
+            if (line.contains(" = ")) {
+                val parts = line.split(" = ")
+                val left = parts[0]
+                val right = parts[1]
+                sb.appendLine(formatLine(left, right))
+            } else {
+                line.chunked(32).forEach { chunk ->
+                    sb.appendLine(chunk)
+                }
+            }
+        }
+
+        sb.appendLine("--------------------------------")
+        sb.appendLine(formatLine("TOTAL AMOUNT", amount))
+        sb.appendLine(formatLine("CASH TENDERED", amount))
+        sb.appendLine(formatLine("CHANGE", "Rp0,00"))
+        sb.appendLine("--------------------------------")
+        sb.appendLine(centerText("THANK YOU FOR SHOPPING"))
+        sb.appendLine(centerText("POWERED BY STORA POS"))
+        sb.appendLine("================================")
+        sb.appendLine("\n\n")
+
+        return sb.toString()
     }
 
     fun stopDiscovery(context: Context) {

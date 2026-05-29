@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.*
@@ -16,13 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.stefano.storanew.ui.components.StoraButton
 import dev.stefano.storanew.ui.components.StoraDivider
 import dev.stefano.storanew.ui.theme.StoraNewTheme
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,6 +29,7 @@ fun TransactionDetailScreen(
     totalAmount: String,
     transactionDate: String,
     receiptNumber: String,
+    description: String,
     onBackClicked: () -> Unit,
     onPrintReceiptClicked: () -> Unit,
     modifier: Modifier = Modifier
@@ -124,11 +124,48 @@ fun TransactionDetailScreen(
             Spacer(modifier = Modifier.height(16.dp))
             StoraDivider()
 
-            ItemOrderedRow(
-                initials = "Cu",
-                title = "Custom amount",
-                price = totalAmount
-            )
+            val lines = description.split("\n").filter { it.isNotBlank() }
+            var hasItems = false
+            var noteText = ""
+
+            lines.forEach { line ->
+                if (line.startsWith("Note: ")) {
+                    noteText = line.substringAfter("Note: ")
+                } else if (line.contains(" = ")) {
+                    hasItems = true
+                    val parts = line.split(" = ")
+                    val itemDetails = parts[0]
+                    val lineTotal = parts[1]
+
+                    val itemName = if (itemDetails.contains("x ")) {
+                        itemDetails.substringAfter("x ").substringBefore(" @")
+                    } else {
+                        itemDetails.substringBefore(" @")
+                    }
+                    val initials = itemName.take(2).replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+
+                    ItemOrderedRow(
+                        initials = initials,
+                        title = itemDetails,
+                        price = lineTotal
+                    )
+                } else {
+                    hasItems = true
+                    ItemOrderedRow(
+                        initials = "Cu",
+                        title = line,
+                        price = totalAmount
+                    )
+                }
+            }
+
+            if (!hasItems) {
+                ItemOrderedRow(
+                    initials = "Cu",
+                    title = "Custom amount",
+                    price = totalAmount
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -149,7 +186,33 @@ fun TransactionDetailScreen(
                 isBoldTotal = true
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            if (noteText.isNotBlank()) {
+                Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    text = "TRANSACTION NOTE",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.03f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = noteText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(48.dp))
         }
     }
 }
@@ -255,6 +318,7 @@ fun TransactionDetailScreenPreview() {
             totalAmount = "Rp8.080,00",
             transactionDate = "5/27/26 7:10 PM",
             receiptNumber = "#pEQy",
+            description = "2x Kopi Susu @ Rp15.000 = Rp30.000\nNote: Kurang manis",
             onBackClicked = {},
             onPrintReceiptClicked = {}
         )

@@ -74,6 +74,8 @@ fun PrinterScreen(
     val isPrinting by viewModel.isPrinting.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
 
+    val latestTx by viewModel.latestTransaction.collectAsState()
+
     var selectedPrinterAddress by remember { mutableStateOf<String?>(null) }
     var showReceiptSimulator by remember { mutableStateOf(false) }
 
@@ -113,7 +115,7 @@ fun PrinterScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = viewModel.generateReceiptText(),
+                        text = viewModel.generateReceiptText(latestTx),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                         modifier = Modifier

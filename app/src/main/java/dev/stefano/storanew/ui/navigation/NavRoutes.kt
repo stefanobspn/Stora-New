@@ -19,7 +19,7 @@ object NavRoutes {
     const val TRANSACTIONS = "transactions"
     const val MORE = "more"
     const val PRINTER = "printer"
-    const val TRANSACTION_DETAIL = "transaction_detail/{amount}/{date}/{receipt}"
+    const val TRANSACTION_DETAIL = "transaction_detail/{amount}/{date}/{receipt}/{description}"
 
     fun createItemRoute(itemId: Long = 0L): String =
         if (itemId > 0L) "create_item?itemId=$itemId" else "create_item"
@@ -42,11 +42,12 @@ object NavRoutes {
         return "transaction_success/$encodedChange/$encodedTotalPaid"
     }
 
-    fun transactionDetailRoute(amount: String, date: String, receipt: String): String {
+    fun transactionDetailRoute(amount: String, date: String, receipt: String, description: String): String {
         val encodedAmount = URLEncoder.encode(amount, StandardCharsets.UTF_8.toString())
         val encodedDate = URLEncoder.encode(date, StandardCharsets.UTF_8.toString())
         val encodedReceipt = URLEncoder.encode(receipt, StandardCharsets.UTF_8.toString())
-        return "transaction_detail/$encodedAmount/$encodedDate/$encodedReceipt"
+        val encodedDesc = URLEncoder.encode(description, StandardCharsets.UTF_8.toString())
+        return "transaction_detail/$encodedAmount/$encodedDate/$encodedReceipt/$encodedDesc"
     }
 
     fun decode(value: String): String {
