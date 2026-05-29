@@ -240,7 +240,8 @@ fun AppNavigation() {
                         NavRoutes.transactionDetailRoute(
                             amount = transaction.amountFormatted,
                             date = formattedDate,
-                            receipt = "#tx-${transaction.id}"
+                            receipt = "#tx-${transaction.id}",
+                            description = transaction.description
                         )
                     )
                 },
@@ -252,15 +253,18 @@ fun AppNavigation() {
             val amountEncoded = backStackEntry.arguments?.getString("amount") ?: ""
             val dateEncoded = backStackEntry.arguments?.getString("date") ?: ""
             val receiptEncoded = backStackEntry.arguments?.getString("receipt") ?: ""
+            val descEncoded = backStackEntry.arguments?.getString("description") ?: ""
 
             val amountDecoded = remember(amountEncoded) { NavRoutes.decode(amountEncoded) }
             val dateDecoded = remember(dateEncoded) { NavRoutes.decode(dateEncoded) }
             val receiptDecoded = remember(receiptEncoded) { NavRoutes.decode(receiptEncoded) }
+            val descDecoded = remember(descEncoded) { NavRoutes.decode(descEncoded) }
 
             TransactionDetailScreen(
                 totalAmount = amountDecoded,
                 transactionDate = dateDecoded,
                 receiptNumber = receiptDecoded,
+                description = descDecoded,
                 onBackClicked = { navController.popBackStack() },
                 onPrintReceiptClicked = {
                     navController.navigate(NavRoutes.PRINTER)
